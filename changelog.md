@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 - 2026-12-08
+
+### New
+
+- Added Voicekeep related link in exported document.
+
+
 ## [0.2.0] - 2026-12-08
 
 A full rewrite of how VoiceKeep captures, stores and exports meetings. Existing data is migrated automatically on update.
