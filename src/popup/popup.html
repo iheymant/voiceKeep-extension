@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoiceKeep</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>VoiceKeep</h1>
+    <span class="badge">Beta</span>
+    <button id="settings-btn" class="btn icon-btn" type="button" aria-label="Settings" title="Settings">Settings</button>
+  </header>
+
+  <main>
+    <div id="first-run"></div>
+    <div id="banners"></div>
+    <div id="state"></div>
+    <div id="others"></div>
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+    <section class="history" aria-labelledby="history-heading">
+      <div class="history-head">
+        <h2 id="history-heading">Saved meetings</h2>
+        <span id="format-slot"></span>
+      </div>
+      <p id="history-note" class="muted hint"></p>
+      <ul id="history-list"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

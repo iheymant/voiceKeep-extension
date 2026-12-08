@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoiceKeep settings</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <h1>VoiceKeep settings</h1>
+      <p class="muted">Changes are saved as you make them. Anything you leave alone follows the defaults, so future updates can improve them.</p>
+    </header>
+
+    <div class="toolbar">
+      <label class="inline"><input id="show-advanced" type="checkbox"> Show advanced settings</label>
+      <span class="row">
+        <button id="export-settings" type="button" class="btn">Export settings</button>
+        <label class="btn" for="import-settings">Import settings</label>
+        <input id="import-settings" type="file" accept="application/json" class="visually-hidden">
+        <button id="reset-all" type="button" class="btn">Reset all</button>
+      </span>
+    </div>
+    <p id="message" class="muted" role="status" aria-live="polite"></p>
+
+    <div id="form"></div>
+    <div id="data"></div>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

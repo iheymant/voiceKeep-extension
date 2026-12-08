@@ -1,10 +1,16 @@
 {
-  "name": "VoiceKeep [Beta] - keep track of your voice",
-  "description": "Capture and save live meeting captions from Online Meetings with speaker tracking and conversational flow.",
-  "version": "0.1.1",
   "manifest_version": 3,
+  "name": "VoiceKeep [Beta] - keep track of your voice",
+  "description": "Capture and save live Google Meet captions with speaker names. Transcripts stay on your device.",
+  "version": "0.2.0",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "32": "assets/icons/icon32.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
   "action": {
-    "default_popup": "popup/popup.html",
+    "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "assets/icons/icon16.png",
       "32": "assets/icons/icon32.png",
@@ -12,10 +18,27 @@
       "128": "assets/icons/icon128.png"
     }
   },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
   "content_scripts": [
     {
       "js": [
-        "scripts/content.js"
+        "src/content/loader.js"
+      ],
+      "matches": [
+        "https://meet.google.com/*"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/content/*",
+        "src/shared/*",
+        "src/core/*",
+        "src/features/*"
       ],
       "matches": [
         "https://meet.google.com/*"
@@ -24,5 +47,10 @@
   ],
   "permissions": [
     "storage"
-  ]
+  ],
+  "minimum_chrome_version": "116",
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  }
 }
