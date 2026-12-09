@@ -8,14 +8,19 @@ import {
 import { triggerDownload } from "../shared/utils/download.js";
 
 const QUOTA = 10 * 1024 * 1024;
-const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const mb = (bytes) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export async function renderDataPanel({ onChanged }) {
-  const [used, index] = await Promise.all([
+  const [usage, index] = await Promise.all([
     storage.bytesInUse(),
     listMeetings(),
   ]);
-  const pct = Math.min(100, Math.round((used / QUOTA) * 100));
+  const used = usage.used;
+  const quota = usage.quota ?? QUOTA;
+  const pct = Math.min(100, Math.round((used / quota) * 100));
   const status = h("p", { class: "muted", role: "status" });
   let confirming = false;
   const actions = h("div", { class: "row" });
@@ -109,7 +114,7 @@ export async function renderDataPanel({ onChanged }) {
     h(
       "p",
       {},
-      `${index.length} saved meeting${index.length === 1 ? "" : "s"}, ${mb(used)} of about ${mb(QUOTA)} used.`,
+      `${index.length} saved meeting${index.length === 1 ? "" : "s"}, ${mb(used)} of about ${mb(quota)} used.`,
     ),
     h(
       "div",
