@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.13] - 2026-12-09
+
+- Remove Beta tag from UI.
+
 ## [0.2.12] - 2026-12-09
 
 - Released Stable version
