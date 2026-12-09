@@ -1,6 +1,9 @@
 import * as storage from "../shared/storage.js";
 import { runMigrations } from "../shared/migrate.js";
-import { listMeetings, setMeetingStatus } from "../shared/meeting-repository.js";
+import {
+  listMeetings,
+  setMeetingStatus,
+} from "../shared/meeting-repository.js";
 
 const UPDATED_AT_KEY = "vk:updated-at";
 
@@ -9,14 +12,21 @@ export async function migrate(logger) {
     const { ran } = await runMigrations();
     if (ran.length) logger.info(`storage migrated: ${ran.join(", ")}`);
   } catch (err) {
-    logger.error("storage migration failed (existing data left untouched):", err);
+    logger.error(
+      "storage migration failed (existing data left untouched):",
+      err,
+    );
   }
 }
 
 async function markInterrupted(logger) {
   try {
     for (const s of await listMeetings()) {
-      if (s.status === "recording") await setMeetingStatus(s.id, { status: "interrupted", endReason: "interrupted" });
+      if (s.status === "recording")
+        await setMeetingStatus(s.id, {
+          status: "interrupted",
+          endReason: "interrupted",
+        });
     }
   } catch (err) {
     logger.error("could not mark interrupted recordings:", err);
@@ -24,7 +34,11 @@ async function markInterrupted(logger) {
 }
 
 export function registerLifecycle({ logger, registry, setUpdatedAt }) {
-  storage.allowContentAccessToSession().catch((err) => logger.error("could not open session storage to tabs:", err));
+  storage
+    .allowContentAccessToSession()
+    .catch((err) =>
+      logger.error("could not open session storage to tabs:", err),
+    );
 
   chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     await migrate(logger);
@@ -41,7 +55,10 @@ export function registerLifecycle({ logger, registry, setUpdatedAt }) {
   });
 
   chrome.runtime.onUpdateAvailable.addListener(async () => {
-    await Promise.race([registry.flushAll("update"), new Promise((r) => setTimeout(r, 3000))]);
+    await Promise.race([
+      registry.flushAll("update"),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]);
     chrome.runtime.reload();
   });
 

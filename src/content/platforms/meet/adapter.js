@@ -44,32 +44,67 @@ export const meetAdapter = {
         page,
         confidence,
         ended: page === "ended" ? { reason: "left" } : undefined,
-        captions: evidence.captionsButtonOn ? "on" : evidence.captionsButtonOff ? "off" : "unknown",
+        captions: evidence.captionsButtonOn
+          ? "on"
+          : evidence.captionsButtonOff
+            ? "off"
+            : "unknown",
         container,
-        title: null, 
+        title: null,
         participants: null,
         uiLanguage: doc.documentElement?.lang || null,
         evidence,
       };
     } catch {
-      return { page: "home", confidence: "low", captions: "unknown", container: false, title: null, participants: null, uiLanguage: null, evidence: {} };
+      return {
+        page: "home",
+        confidence: "low",
+        captions: "unknown",
+        container: false,
+        title: null,
+        participants: null,
+        uiLanguage: null,
+        evidence: {},
+      };
     }
   },
 
   selfTest(doc = document) {
     const count = (list) =>
-      Math.max(0, ...list.map((sel) => { try { return doc.querySelectorAll(sel).length; } catch { return 0; } }));
+      Math.max(
+        0,
+        ...list.map((sel) => {
+          try {
+            return doc.querySelectorAll(sel).length;
+          } catch {
+            return 0;
+          }
+        }),
+      );
     const groups = {};
-    for (const name of ["captionContainer", "captionsButtonOn", "captionsButtonOff", "inCall", "lobby", "ended", "title", "roster"]) {
+    for (const name of [
+      "captionContainer",
+      "captionsButtonOn",
+      "captionsButtonOff",
+      "inCall",
+      "lobby",
+      "ended",
+      "title",
+      "roster",
+    ]) {
       groups[name] = count(SELECTORS[name]);
     }
     const container = queryFirst(doc, SELECTORS.captionContainer);
     if (container) {
       const blocks = queryAll(container, SELECTORS.block);
       groups.block = blocks.length;
-      groups.speaker = blocks.filter((b) => queryFirst(b, SELECTORS.speaker)).length;
+      groups.speaker = blocks.filter((b) =>
+        queryFirst(b, SELECTORS.speaker),
+      ).length;
       groups.text = blocks.filter((b) => queryFirst(b, SELECTORS.text)).length;
-      groups.avatar = blocks.filter((b) => queryFirst(b, SELECTORS.avatar)).length;
+      groups.avatar = blocks.filter((b) =>
+        queryFirst(b, SELECTORS.avatar),
+      ).length;
     }
     return { groups };
   },

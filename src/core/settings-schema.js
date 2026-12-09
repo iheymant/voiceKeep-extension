@@ -117,7 +117,7 @@ export const BASE_SCHEMA = [
 
   def("storage.maxMeetings", "int", 25, "Meetings to keep", {
     validate: { min: 5, max: 200 },
-    level : "hidden"
+    level: "hidden",
   }),
   def(
     "storage.retentionDays",
@@ -232,7 +232,7 @@ export const BASE_SCHEMA = [
     "string",
     "VoiceKeep",
     "Name in the document's top bar",
-    { since: "0.2.0", validate: { maxLength: 40 } , level: "hidden" },
+    { since: "0.2.0", validate: { maxLength: 40 }, level: "hidden" },
   ),
   def(
     "export.footerText",

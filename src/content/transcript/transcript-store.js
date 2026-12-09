@@ -1,7 +1,19 @@
 import { newTranscript } from "../../core/transcript-schema.js";
 
-export function createTranscriptStore({ id, platform, meetingId, title, startedAt = Date.now() }) {
-  const transcript = newTranscript({ id, platform, meetingId, title, startedAt });
+export function createTranscriptStore({
+  id,
+  platform,
+  meetingId,
+  title,
+  startedAt = Date.now(),
+}) {
+  const transcript = newTranscript({
+    id,
+    platform,
+    meetingId,
+    title,
+    startedAt,
+  });
   const byId = new Map();
   let dirty = false;
 
@@ -32,8 +44,10 @@ export function createTranscriptStore({ id, platform, meetingId, title, startedA
           byId.set(entry.id, entry);
           insertSorted(entry);
           // lobby time never counts: the transcript starts at its earliest caption
-          if (transcript.entries[0] === entry) transcript.startedAt = entry.startTime;
-          if (!transcript.participants.includes(entry.speaker)) transcript.participants.push(entry.speaker);
+          if (transcript.entries[0] === entry)
+            transcript.startedAt = entry.startTime;
+          if (!transcript.participants.includes(entry.speaker))
+            transcript.participants.push(entry.speaker);
           transcript.endedAt = Math.max(transcript.endedAt, entry.updatedTime);
           changed = true;
         } else if (op.type === "update") {
@@ -50,7 +64,8 @@ export function createTranscriptStore({ id, platform, meetingId, title, startedA
     },
 
     setMeta(key, value) {
-      if (JSON.stringify(transcript.meta[key]) === JSON.stringify(value)) return;
+      if (JSON.stringify(transcript.meta[key]) === JSON.stringify(value))
+        return;
       transcript.meta[key] = value;
       dirty = true;
     },

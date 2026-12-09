@@ -1,2 +1,1 @@
-export const WORKER_HANDLERS = {
-};
+export const WORKER_HANDLERS = {};

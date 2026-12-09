@@ -78,7 +78,8 @@ const VALIDATORS = {
   [MSG.TAB_PROBE]: (p) => str(p.nonce),
   [MSG.TAB_FLUSH_NOW]: (p) => p.reason === "update" || p.reason === "shutdown",
   [MSG.TAB_ANNOUNCE]: (p) => isObj(p.snapshot) && str(p.snapshot.sessionId),
-  [MSG.TAB_STATE_CHANGED]: (p) => isObj(p.snapshot) && str(p.snapshot.sessionId),
+  [MSG.TAB_STATE_CHANGED]: (p) =>
+    isObj(p.snapshot) && str(p.snapshot.sessionId),
   [MSG.TAB_ENDED]: (p) => str(p.sessionId),
   [MSG.FEATURE_INVOKE]: (p) => str(p.featureId) && str(p.action),
   [MSG.FEATURE_REQUEST]: (p) => str(p.featureId) && str(p.action),
@@ -88,7 +89,12 @@ export function makeRequest(type, payload, { id, at }) {
   return { v: PROTOCOL_VERSION, type, id, payload: payload ?? {}, sentAt: at };
 }
 
-export const okResponse = (id, data = {}) => ({ v: PROTOCOL_VERSION, id, ok: true, data });
+export const okResponse = (id, data = {}) => ({
+  v: PROTOCOL_VERSION,
+  id,
+  ok: true,
+  data,
+});
 
 export const errResponse = (id, code, message, retryable = false) => ({
   v: PROTOCOL_VERSION,
@@ -98,15 +104,32 @@ export const errResponse = (id, code, message, retryable = false) => ({
 });
 
 export function validateRequest(msg) {
-  if (!isObj(msg) || typeof msg.type !== "string") return { ok: false, code: ERR.UNKNOWN_TYPE, message: "not a request" };
+  if (!isObj(msg) || typeof msg.type !== "string")
+    return { ok: false, code: ERR.UNKNOWN_TYPE, message: "not a request" };
   if (msg.v !== PROTOCOL_VERSION) {
-    return { ok: false, code: ERR.UNSUPPORTED_VERSION, message: `expected v${PROTOCOL_VERSION}, got ${msg.v}` };
+    return {
+      ok: false,
+      code: ERR.UNSUPPORTED_VERSION,
+      message: `expected v${PROTOCOL_VERSION}, got ${msg.v}`,
+    };
   }
-  if (!Object.values(MSG).includes(msg.type)) return { ok: false, code: ERR.UNKNOWN_TYPE, message: msg.type };
-  if (!str(msg.id)) return { ok: false, code: ERR.INVALID_PAYLOAD, message: "missing id" };
+  if (!Object.values(MSG).includes(msg.type))
+    return { ok: false, code: ERR.UNKNOWN_TYPE, message: msg.type };
+  if (!str(msg.id))
+    return { ok: false, code: ERR.INVALID_PAYLOAD, message: "missing id" };
   const payload = msg.payload ?? {};
-  if (!isObj(payload)) return { ok: false, code: ERR.INVALID_PAYLOAD, message: "payload must be an object" };
+  if (!isObj(payload))
+    return {
+      ok: false,
+      code: ERR.INVALID_PAYLOAD,
+      message: "payload must be an object",
+    };
   const check = VALIDATORS[msg.type];
-  if (check && !check(payload)) return { ok: false, code: ERR.INVALID_PAYLOAD, message: `bad payload for ${msg.type}` };
+  if (check && !check(payload))
+    return {
+      ok: false,
+      code: ERR.INVALID_PAYLOAD,
+      message: `bad payload for ${msg.type}`,
+    };
   return { ok: true };
 }

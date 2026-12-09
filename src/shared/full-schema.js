@@ -5,5 +5,7 @@ import { listExporters } from "../export/registry.js";
 export const FULL_SCHEMA = withEnumOptions(
   CONTENT_SCHEMA,
   "export.defaultFormat",
-  listExporters().filter((e) => e.delivery === "file").map((e) => e.id),
+  listExporters()
+    .filter((e) => e.delivery === "file")
+    .map((e) => e.id),
 );

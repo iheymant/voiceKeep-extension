@@ -3,8 +3,21 @@ import { UNDO_WINDOW_MS, prefKey } from "../shared/constants.js";
 import { getPlatform } from "../shared/platforms.js";
 import * as storage from "../shared/storage.js";
 import { deleteMeeting } from "../shared/meeting-repository.js";
-import { EVENT, EFFECT, reduce, createState, configFromSettings, isCapturing } from "../core/tab-machine.js";
-import { MSG, ERR, DEDUPE_WINDOW_MS, okResponse, errResponse } from "../core/protocol.js";
+import {
+  EVENT,
+  EFFECT,
+  reduce,
+  createState,
+  configFromSettings,
+  isCapturing,
+} from "../core/tab-machine.js";
+import {
+  MSG,
+  ERR,
+  DEDUPE_WINDOW_MS,
+  okResponse,
+  errResponse,
+} from "../core/protocol.js";
 import { buildDiagnostics } from "../shared/utils/diagnostics.js";
 import { createMergeStrategy } from "./transcript/merge-strategy.js";
 import { createTranscriptStore } from "./transcript/transcript-store.js";
@@ -16,7 +29,14 @@ import { createAvatarCollector } from "./avatars.js";
 const OBSERVE_EVERY_MS = 1000;
 const COUNTER_PUBLISH_EVERY_MS = 1000;
 
-export function createSession({ adapter, meetingCode, settings, logger, link, version }) {
+export function createSession({
+  adapter,
+  meetingCode,
+  settings,
+  logger,
+  link,
+  version,
+}) {
   let cfg = settings;
   const platform = getPlatform(adapter.id);
 
@@ -44,8 +64,13 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
   let lastPublishedKey = "";
   let destroyed = false;
   const handled = new Map();
-  const avatars = createAvatarCollector({ logger, onChange: () => syncAvatars() });
-  const hints = createHints({ storageKeyFor: () => `${adapter.id}:${meetingCode}` });
+  const avatars = createAvatarCollector({
+    logger,
+    onChange: () => syncAvatars(),
+  });
+  const hints = createHints({
+    storageKeyFor: () => `${adapter.id}:${meetingCode}`,
+  });
 
   function newStore(id) {
     return createTranscriptStore({
@@ -99,7 +124,8 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
     if (!ops.length) return;
     if (!store.apply(ops)) return;
     const t = store.getTranscript();
-    for (const op of ops) if (op.type === "append") features.onEntry(op.entry, t);
+    for (const op of ops)
+      if (op.type === "append") features.onEntry(op.entry, t);
     features.onTranscriptUpdate(t);
     if (ops.some((op) => op.type === "append")) syncAvatars();
     autosaver.touch();
@@ -108,7 +134,10 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
     const last = t.entries[entries - 1]?.speaker ?? null;
     const c = state.counters;
     if (c.entries !== entries || c.speakers !== speakers || c.last !== last) {
-      dispatch({ type: EVENT.ENTRY_COMMITTED, counters: { entries, speakers, last, lastEntryAt: null } });
+      dispatch({
+        type: EVENT.ENTRY_COMMITTED,
+        counters: { entries, speakers, last, lastEntryAt: null },
+      });
     }
   }
 
@@ -120,7 +149,8 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
 
   function syncGaps() {
     store.setMeta("gaps", state.gaps);
-    if (state.startedAt && !store.entryCount()) store.getTranscript().startedAt = state.startedAt;
+    if (state.startedAt && !store.entryCount())
+      store.getTranscript().startedAt = state.startedAt;
   }
 
   async function finishSession(reason, status) {
@@ -152,10 +182,13 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
         strategy.armIgnore(lastBlocks, at);
         break;
       case EFFECT.NEW_SESSION:
-        if (store.getTranscript().id !== effect.sessionId) swapStore(newStore(effect.sessionId));
+        if (store.getTranscript().id !== effect.sessionId)
+          swapStore(newStore(effect.sessionId));
         break;
       case EFFECT.END_SESSION:
-        finishSession(effect.reason, "complete").then(() => link.ended({ sessionId: state.sessionId, reason: effect.reason }));
+        finishSession(effect.reason, "complete").then(() =>
+          link.ended({ sessionId: state.sessionId, reason: effect.reason }),
+        );
         break;
       case EFFECT.MARK_COMPLETE:
         finishSession("user", "complete");
@@ -170,8 +203,10 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
         persistPause(effect);
         break;
       case EFFECT.RUN_HOOK:
-        if (effect.name === "onMeetingStart") features.onMeetingStart(store.getTranscript());
-        if (effect.name === "onMeetingEnd") features.onMeetingEnd(store.getTranscript());
+        if (effect.name === "onMeetingStart")
+          features.onMeetingStart(store.getTranscript());
+        if (effect.name === "onMeetingEnd")
+          features.onMeetingEnd(store.getTranscript());
         break;
       case EFFECT.SHOW_HINT:
         showHint(effect.kind);
@@ -209,7 +244,9 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
 
     const oldId = oldStore.getTranscript().id;
     if (!keepOld) {
-      done.then(() => deleteMeeting(oldId)).catch((err) => logger.error("could not remove old record:", err));
+      done
+        .then(() => deleteMeeting(oldId))
+        .catch((err) => logger.error("could not remove old record:", err));
       return;
     }
     if (!wantUndo) return;
@@ -229,7 +266,9 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
     const { oldStore, timer } = undo;
     clearTimeout(timer);
     undo = null;
-    deleteMeeting(oldStore.getTranscript().id).catch((err) => logger.error("could not delete cleared record:", err));
+    deleteMeeting(oldStore.getTranscript().id).catch((err) =>
+      logger.error("could not delete cleared record:", err),
+    );
     publish(true);
   }
 
@@ -243,20 +282,29 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
     const currentAutosaver = autosaver;
     const newId = current.getTranscript().id;
 
-    const ops = current.getTranscript().entries.map((entry) => ({ type: "append", entry }));
+    const ops = current
+      .getTranscript()
+      .entries.map((entry) => ({ type: "append", entry }));
     store = oldStore;
     store.apply(ops);
     autosaver = newAutosaver();
     strategy.reset();
     currentAutosaver.flushNow().finally(() => {
       currentAutosaver.stop();
-      deleteMeeting(newId).catch((err) => logger.error("could not remove interim record:", err));
+      deleteMeeting(newId).catch((err) =>
+        logger.error("could not remove interim record:", err),
+      );
     });
     autosaver.touch();
     const t = store.getTranscript();
     dispatch({
       type: EVENT.ENTRY_COMMITTED,
-      counters: { entries: t.entries.length, speakers: t.participants.length, last: t.entries.at(-1)?.speaker ?? null, lastEntryAt: null },
+      counters: {
+        entries: t.entries.length,
+        speakers: t.participants.length,
+        last: t.entries.at(-1)?.speaker ?? null,
+        lastEntryAt: null,
+      },
     });
     publish(true);
   }
@@ -276,7 +324,8 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
   async function restorePause() {
     try {
       const pref = await storage.get(PREF(), null, "session");
-      if (pref?.paused && Date.now() - pref.at < 6 * 60 * 60_000) dispatch({ type: EVENT.SESSION_RESTORED, paused: true });
+      if (pref?.paused && Date.now() - pref.at < 6 * 60 * 60_000)
+        dispatch({ type: EVENT.SESSION_RESTORED, paused: true });
     } catch (err) {
       logger.debug("no pause preference available:", err.message);
     }
@@ -286,10 +335,13 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
     clearTimeout(tickTimer);
     const due = strategy.nextDueTime();
     if (due === null) return;
-    tickTimer = setTimeout(() => {
-      apply(strategy.tick(Date.now()));
-      scheduleTick();
-    }, Math.max(0, due - Date.now()));
+    tickTimer = setTimeout(
+      () => {
+        apply(strategy.tick(Date.now()));
+        scheduleTick();
+      },
+      Math.max(0, due - Date.now()),
+    );
   }
 
   function onCaptions(blocks) {
@@ -321,7 +373,13 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
     try {
       const at = Date.now();
       const signals = adapter.detect(document, location);
-      dispatch({ type: EVENT.OBSERVED, signals, parse: { health: parseHealth }, sessionId: uuid(), at });
+      dispatch({
+        type: EVENT.OBSERVED,
+        signals,
+        parse: { health: parseHealth },
+        sessionId: uuid(),
+        at,
+      });
       dispatch({ type: EVENT.TICK, at });
       if (state.title) store.setTitle(state.title);
     } catch (err) {
@@ -353,8 +411,13 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
       stale: state.stale,
       parse: parseHealth,
       gaps: state.gaps,
-      lastCaption: cfg.ui.showLastCaption ? t.entries.at(-1)?.text.slice(0, 160) ?? null : null,
-      meta: Object.fromEntries(Object.entries(t.meta).filter(([, v]) => typeof v === "number")),
+      lastCaption:
+        cfg.ui.showLastCaption && t.entries.length
+          ? shortenMiddle(t.entries.at(-1).text)
+          : null,
+      meta: Object.fromEntries(
+        Object.entries(t.meta).filter(([, v]) => typeof v === "number"),
+      ),
       undo: undo ? { token: undo.token, expiresAt: undo.expiresAt } : null,
       at: Date.now(),
     };
@@ -363,7 +426,13 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
   function publish(force = false) {
     if (destroyed) return;
     const snap = getSnapshot();
-    const key = JSON.stringify({ ...snap, counters: { ...snap.counters, lastEntryAt: 0 }, at: 0, lastCaption: 0, meta: 0 });
+    const key = JSON.stringify({
+      ...snap,
+      counters: { ...snap.counters, lastEntryAt: 0 },
+      at: 0,
+      lastCaption: 0,
+      meta: 0,
+    });
     const structural = key !== lastPublishedKey;
     const now = Date.now();
     if (!force && !structural && now - lastPublish < COUNTER_PUBLISH_EVERY_MS) {
@@ -389,10 +458,16 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
     if (seen && Date.now() - seen.at < DEDUPE_WINDOW_MS) return seen.response;
 
     const response = await dispatchCommand(type, payload, id);
-    if (response.ok && type.startsWith("session/") && type !== MSG.SESSION_GET && type !== MSG.SESSION_DIAGNOSTICS) {
+    if (
+      response.ok &&
+      type.startsWith("session/") &&
+      type !== MSG.SESSION_GET &&
+      type !== MSG.SESSION_DIAGNOSTICS
+    ) {
       handled.set(id, { at: Date.now(), response });
     }
-    for (const [k, v] of handled) if (Date.now() - v.at > DEDUPE_WINDOW_MS) handled.delete(k);
+    for (const [k, v] of handled)
+      if (Date.now() - v.at > DEDUPE_WINDOW_MS) handled.delete(k);
     return response;
   }
 
@@ -413,8 +488,13 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
         return okResponse(id, { snapshot: getSnapshot(), undoToken: token });
       }
       case MSG.SESSION_UNDO_CLEAR:
-        if (!undo || undo.token !== payload.undoToken) return errResponse(id, ERR.NOT_ALLOWED, "nothing to undo", false);
-        dispatch({ type: EVENT.USER_UNDO_CLEAR, sessionId: undo.oldStore.getTranscript().id, token: payload.undoToken });
+        if (!undo || undo.token !== payload.undoToken)
+          return errResponse(id, ERR.NOT_ALLOWED, "nothing to undo", false);
+        dispatch({
+          type: EVENT.USER_UNDO_CLEAR,
+          sessionId: undo.oldStore.getTranscript().id,
+          token: payload.undoToken,
+        });
         return okResponse(id, { snapshot: getSnapshot() });
       case MSG.SESSION_SAVE_NOW:
         apply(strategy.flush());
@@ -446,7 +526,12 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
   const stopWatchingStorage = storage.onChanged((changes) => {
     const key = `vk:meeting:${store.getTranscript().id}`;
     const change = changes[key];
-    if (change && change.newValue === undefined && change.oldValue !== undefined && !destroyed) {
+    if (
+      change &&
+      change.newValue === undefined &&
+      change.oldValue !== undefined &&
+      !destroyed
+    ) {
       logger.warn("the saved record was removed from storage");
       dispatch({ type: EVENT.STORAGE_WIPED, sessionId: uuid() });
     }
@@ -474,7 +559,10 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
 
     applySettings(next) {
       cfg = next;
-      dispatch({ type: EVENT.SETTINGS_CHANGED, config: configFromSettings(cfg) });
+      dispatch({
+        type: EVENT.SETTINGS_CHANGED,
+        config: configFromSettings(cfg),
+      });
       apply(strategy.flush());
       strategy = createMergeStrategy(cfg);
       features = newFeatures();
@@ -489,7 +577,8 @@ export function createSession({ adapter, meetingCode, settings, logger, link, ve
       clearTimeout(publishTimer);
       stopWatchingStorage();
       source?.stop();
-      if (state.page === "in-call") dispatch({ type: EVENT.CALL_ENDED, reason });
+      if (state.page === "in-call")
+        dispatch({ type: EVENT.CALL_ENDED, reason });
       else await this.flush();
       destroyed = true;
       finalizeUndo();

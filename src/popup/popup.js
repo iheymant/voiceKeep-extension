@@ -35,7 +35,9 @@ async function main() {
 
   exportMenu = createExportMenu(store.data.settings.export.defaultFormat);
   $("format-slot").append(exportMenu.element);
-  $("settings-btn").addEventListener("click", () => chrome.runtime.openOptionsPage());
+  $("settings-btn").addEventListener("click", () =>
+    chrome.runtime.openOptionsPage(),
+  );
 
   render();
   setInterval(tickElapsed, 1000);
@@ -45,13 +47,20 @@ function render() {
   const { data } = store;
   applyTheme(data.settings.appearance.theme);
 
-  const ui = selectUiState({ registry: data.registry, activeTabId: ctx.tabId, flags: store.flags(), now: Date.now() });
+  const ui = selectUiState({
+    registry: data.registry,
+    activeTabId: ctx.tabId,
+    flags: store.flags(),
+    now: Date.now(),
+  });
   lastUi = ui;
   const focusedId = document.activeElement?.dataset?.id;
 
   const snapshot = ui.focus?.snapshot ?? null;
   const summary = ui.fromStorage;
-  const platform = getPlatform(snapshot?.platform ?? summary?.platform ?? "meet");
+  const platform = getPlatform(
+    snapshot?.platform ?? summary?.platform ?? "meet",
+  );
   const copy = STATE_COPY[ui.state]
     ? STATE_COPY[ui.state]({
         variant: ui.variant,
@@ -61,15 +70,29 @@ function render() {
         platform,
       })
     : { pill: "", heading: TOASTS.unknownState };
-  const view = (VIEWS[ui.state] ?? VIEWS[S.NO_MEETING_TAB])({ snapshot, summary, settings: data.settings, ui });
+  const view = (VIEWS[ui.state] ?? VIEWS[S.NO_MEETING_TAB])({
+    snapshot,
+    summary,
+    settings: data.settings,
+    ui,
+  });
 
-  $("first-run").replaceChildren(...(ui.overlays.includes("first-run") ? [renderFirstRun()] : []));
-  $("banners").replaceChildren(...renderBanners(ui.banners, { onDismiss: (key) => actions.dismissBanner(key) }));
-  $("state").replaceChildren(renderStateCard({ ui, copy, view, onAction: (id) => run(id) }));
+  $("first-run").replaceChildren(
+    ...(ui.overlays.includes("first-run") ? [renderFirstRun()] : []),
+  );
+  $("banners").replaceChildren(
+    ...renderBanners(ui.banners, {
+      onDismiss: (key) => actions.dismissBanner(key),
+    }),
+  );
+  $("state").replaceChildren(
+    renderStateCard({ ui, copy, view, onAction: (id) => run(id) }),
+  );
   $("others").replaceChildren(...renderOthers(ui));
   renderHistory();
 
-  if (focusedId) document.querySelector(`[data-id="${CSS.escape(focusedId)}"]`)?.focus();
+  if (focusedId)
+    document.querySelector(`[data-id="${CSS.escape(focusedId)}"]`)?.focus();
 }
 
 function applyTheme(theme) {
@@ -82,10 +105,23 @@ function renderFirstRun() {
     "section",
     { class: "first-run" },
     h("h2", {}, FIRST_RUN.title),
-    h("ol", {}, FIRST_RUN.steps.map((s) => h("li", {}, s))),
+    h(
+      "ol",
+      {},
+      FIRST_RUN.steps.map((s) => h("li", {}, s)),
+    ),
     h("p", { class: "muted" }, FIRST_RUN.privacy),
     h("p", { class: "muted" }, FIRST_RUN.reload),
-    h("button", { type: "button", class: "btn", "data-id": "first-run-ok", onclick: () => actions.finishOnboarding() }, "Got it"),
+    h(
+      "button",
+      {
+        type: "button",
+        class: "btn",
+        "data-id": "first-run-ok",
+        onclick: () => actions.finishOnboarding(),
+      },
+      "Got it",
+    ),
   );
 }
 
@@ -103,8 +139,20 @@ function renderOthers(ui) {
           h(
             "li",
             {},
-            h("span", { dir: "auto" }, `${entry.snapshot.meetingCode ?? "Meeting"} - ${STATE_COPY[state]({ variant: null, code: "", entries: entry.snapshot.counters.entries, title: "", platform: null }).pill}`),
-            h("button", { type: "button", class: "link", onclick: () => actions.switchToTab(entry) }, "Go to tab"),
+            h(
+              "span",
+              { dir: "auto" },
+              `${entry.snapshot.meetingCode ?? "Meeting"} - ${STATE_COPY[state]({ variant: null, code: "", entries: entry.snapshot.counters.entries, title: "", platform: null }).pill}`,
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                class: "link",
+                onclick: () => actions.switchToTab(entry),
+              },
+              "Go to tab",
+            ),
           ),
         ),
       ),
@@ -114,18 +162,32 @@ function renderOthers(ui) {
 
 function renderHistory() {
   const { meetings, settings, registry } = store.data;
-  const liveIds = new Set(registry.filter((e) => e.snapshot.page === "in-call").map((e) => e.snapshot.recordId));
-  const notDownloaded = meetings.filter((m) => !m.exportedAt && !liveIds.has(m.id)).length;
+  const liveIds = new Set(
+    registry
+      .filter((e) => e.snapshot.page === "in-call")
+      .map((e) => e.snapshot.recordId),
+  );
+  const notDownloaded = meetings.filter(
+    (m) => !m.exportedAt && !liveIds.has(m.id),
+  ).length;
 
-  $("history-note").textContent = meetings.length ? LIST.pruneNote(settings.storage.maxMeetings, notDownloaded) : LIST.empty;
+  $("history-note").textContent = meetings.length
+    ? LIST.pruneNote(settings.storage.maxMeetings, notDownloaded)
+    : LIST.empty;
   $("history-list").replaceChildren(
     ...meetings.map((m) =>
       renderMeetingCard(m, {
         live: liveIds.has(m.id),
         confirming: confirmingId === m.id,
         onDownload: (id) => download(id),
-        onAskDelete: (id) => { confirmingId = id; render(); },
-        onCancelDelete: () => { confirmingId = null; render(); },
+        onAskDelete: (id) => {
+          confirmingId = id;
+          render();
+        },
+        onCancelDelete: () => {
+          confirmingId = null;
+          render();
+        },
         onConfirmDelete: async (id) => {
           confirmingId = null;
           report(await actions.removeMeeting(id));
@@ -142,7 +204,14 @@ const report = (result) => {
 };
 
 async function download(recordId) {
-  report(await actions.exportMeeting(recordId, exportMenu.value(), store.data.settings, logger));
+  report(
+    await actions.exportMeeting(
+      recordId,
+      exportMenu.value(),
+      store.data.settings,
+      logger,
+    ),
+  );
   await store.reload();
   render();
 }
@@ -150,7 +219,9 @@ async function download(recordId) {
 function applyReturnedSnapshot(tabId, result) {
   const snapshot = result.data?.snapshot;
   if (!snapshot) return;
-  store.data.registry = store.data.registry.map((e) => (e.tabId === tabId ? { ...e, snapshot, seenAt: Date.now() } : e));
+  store.data.registry = store.data.registry.map((e) =>
+    e.tabId === tabId ? { ...e, snapshot, seenAt: Date.now() } : e,
+  );
   render();
 }
 
@@ -191,7 +262,11 @@ async function run(id) {
       const token = result.data.undoToken;
       toaster.show(TOASTS.cleared, {
         ms: UNDO_WINDOW_MS,
-        action: { label: "Undo", run: () => command(MSG.SESSION_UNDO_CLEAR, "undo", { undoToken: token }) },
+        action: {
+          label: "Undo",
+          run: () =>
+            command(MSG.SESSION_UNDO_CLEAR, "undo", { undoToken: token }),
+        },
       });
       return;
     }
@@ -202,14 +277,25 @@ async function run(id) {
     case "download":
     case "download-saved": {
       const recordId = snapshot?.recordId ?? ui.fromStorage?.id;
-      if (id === "download-saved" && focus) await actions.sessionCommand(focus.tabId, MSG.SESSION_SAVE_NOW, {}, "save");
-      if (!recordId) return report({ message: "Nothing is saved for this meeting yet." });
+      if (id === "download-saved" && focus)
+        await actions.sessionCommand(
+          focus.tabId,
+          MSG.SESSION_SAVE_NOW,
+          {},
+          "save",
+        );
+      if (!recordId)
+        return report({ message: "Nothing is saved for this meeting yet." });
       await download(recordId);
-      if (id === "download") await actions.acknowledgeEnded(snapshot?.sessionId, recordId);
+      if (id === "download")
+        await actions.acknowledgeEnded(snapshot?.sessionId, recordId);
       return;
     }
     case "dismiss":
-      return actions.acknowledgeEnded(snapshot?.sessionId, snapshot?.recordId ?? ui.fromStorage?.id);
+      return actions.acknowledgeEnded(
+        snapshot?.sessionId,
+        snapshot?.recordId ?? ui.fromStorage?.id,
+      );
     default:
       logger.warn("unknown action", id);
   }
@@ -224,6 +310,11 @@ function tickElapsed() {
 
 main().catch((err) => {
   console.error("[VoiceKeep][popup] failed to start:", err);
-  document.body.append(h("p", { class: "banner banner-error", role: "alert" }, `VoiceKeep couldn't start: ${err.message}`));
+  document.body.append(
+    h(
+      "p",
+      { class: "banner banner-error", role: "alert" },
+      `VoiceKeep couldn't start: ${err.message}`,
+    ),
+  );
 });
-

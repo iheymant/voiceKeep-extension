@@ -16,7 +16,8 @@ function lcsRatio(a, b) {
   for (let i = 1; i <= a.length; i++) {
     const cur = [0];
     for (let j = 1; j <= b.length; j++) {
-      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+      cur[j] =
+        a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
     }
     prev = cur;
   }
@@ -58,7 +59,11 @@ export function classifyChange(oldText, newText, cfg) {
 
 function scrolledOff(oldText, newText, cfg) {
   const o = tokens(oldText);
-  const k = slideOverlap(o.map(norm), tokens(newText).map(norm), cfg.minSlideWords);
+  const k = slideOverlap(
+    o.map(norm),
+    tokens(newText).map(norm),
+    cfg.minSlideWords,
+  );
   return o.slice(0, o.length - k).join(" ");
 }
 
@@ -103,10 +108,22 @@ export function createMergeStrategy(settings, { genId = uuid } = {}) {
   }
 
   function appendEntry(b, text, ops) {
-    const rec = { id: genId(), speaker: b.speaker, text, updatedTime: b.lastChange, owner: b };
+    const rec = {
+      id: genId(),
+      speaker: b.speaker,
+      text,
+      updatedTime: b.lastChange,
+      owner: b,
+    };
     ops.push({
       type: "append",
-      entry: { id: rec.id, speaker: rec.speaker, text, startTime: b.dirtySince, updatedTime: b.lastChange },
+      entry: {
+        id: rec.id,
+        speaker: rec.speaker,
+        text,
+        startTime: b.dirtySince,
+        updatedTime: b.lastChange,
+      },
     });
     b.entry = rec;
     b.committedText = b.text;
@@ -117,14 +134,20 @@ export function createMergeStrategy(settings, { genId = uuid } = {}) {
   function updateEntry(b, text, ops) {
     b.entry.text = text;
     b.entry.updatedTime = b.lastChange;
-    ops.push({ type: "update", id: b.entry.id, text, updatedTime: b.lastChange });
+    ops.push({
+      type: "update",
+      id: b.entry.id,
+      text,
+      updatedTime: b.lastChange,
+    });
     b.committedText = b.text;
   }
 
   function findContinuation(b) {
     if (!overwrite) return null;
     const rec = lastBySpeaker.get(b.speaker);
-    if (!rec || b.lastChange - rec.updatedTime > cfg.continuationWindowMs) return null;
+    if (!rec || b.lastChange - rec.updatedTime > cfg.continuationWindowMs)
+      return null;
     if (rec.owner && rec.owner !== b) return null;
     const kind = classifyChange(rec.text, b.text, cfg);
     return kind === "unrelated" ? null : rec;
@@ -153,7 +176,9 @@ export function createMergeStrategy(settings, { genId = uuid } = {}) {
 
     if (!overwrite) {
       if (kind === "same") return;
-      const rest = text.startsWith(b.committedText) ? cleanText(text.slice(b.committedText.length)) : text;
+      const rest = text.startsWith(b.committedText)
+        ? cleanText(text.slice(b.committedText.length))
+        : text;
       b.committedText = text;
       if (rest) appendEntry(b, rest, ops);
       b.committedText = text;
@@ -208,7 +233,8 @@ export function createMergeStrategy(settings, { genId = uuid } = {}) {
     tick(now) {
       const ops = [];
       for (const b of blocks.values()) {
-        if (b.dirty && now - b.lastChange >= cfg.stabilityDelayMs) commit(b, ops);
+        if (b.dirty && now - b.lastChange >= cfg.stabilityDelayMs)
+          commit(b, ops);
       }
       return ops;
     },
@@ -216,7 +242,11 @@ export function createMergeStrategy(settings, { genId = uuid } = {}) {
     nextDueTime() {
       let due = null;
       for (const b of blocks.values()) {
-        if (b.dirty) due = due === null ? b.lastChange + cfg.stabilityDelayMs : Math.min(due, b.lastChange + cfg.stabilityDelayMs);
+        if (b.dirty)
+          due =
+            due === null
+              ? b.lastChange + cfg.stabilityDelayMs
+              : Math.min(due, b.lastChange + cfg.stabilityDelayMs);
       }
       return due;
     },

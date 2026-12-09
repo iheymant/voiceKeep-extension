@@ -8,7 +8,8 @@ export function createWorkerLink({ getSnapshot, logger }) {
   let closed = false;
   let retryTimer = null;
 
-  const request = (type, payload) => makeRequest(type, payload, { id: uuid(), at: Date.now() });
+  const request = (type, payload) =>
+    makeRequest(type, payload, { id: uuid(), at: Date.now() });
 
   function connect() {
     if (closed || isContextInvalidated()) return;
@@ -53,8 +54,7 @@ export function createWorkerLink({ getSnapshot, logger }) {
       clearTimeout(retryTimer);
       try {
         port?.disconnect();
-      } catch {
-      }
+      } catch {}
     },
   };
 }

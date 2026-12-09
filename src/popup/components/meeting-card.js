@@ -3,7 +3,17 @@ import { getPlatform } from "../../shared/platforms.js";
 import { formatDateTime, formatDuration } from "../../shared/utils/time.js";
 import { LIST } from "../../core/copy.js";
 
-export function renderMeetingCard(summary, { live, confirming, onDownload, onAskDelete, onConfirmDelete, onCancelDelete }) {
+export function renderMeetingCard(
+  summary,
+  {
+    live,
+    confirming,
+    onDownload,
+    onAskDelete,
+    onConfirmDelete,
+    onCancelDelete,
+  },
+) {
   const platform = getPlatform(summary.platform);
   const tags = [
     live && "Live",
@@ -18,23 +28,63 @@ export function renderMeetingCard(summary, { live, confirming, onDownload, onAsk
     h(
       "p",
       { class: "meeting-meta" },
-      h("span", { class: "platform" }, platform.icon && h("img", { src: platform.icon, alt: "" }), platform.label),
-      ` · ${formatDateTime(summary.startedAt)} · ${formatDuration(summary.endedAt - summary.startedAt)} · ${summary.entryCount} ${summary.entryCount === 1 ? "entry" : "entries"}`,
+      h(
+        "span",
+        { class: "platform" },
+        platform.icon && h("img", { src: platform.icon, alt: "" }),
+        platform.label,
+      ),
+      ` · ${formatDateTime(summary.startedAt)} · ${formatDuration(summary.endedAt - summary.startedAt)} · ${summary.entryCount} ${summary.entryCount === 1 ? "Message" : "Messages"}`,
     ),
     tags.length > 0 && h("p", { class: "meeting-tags" }, tags.join(" · ")),
     confirming
       ? h(
           "div",
-          { class: "card-actions", role: "group", "aria-label": "Confirm delete" },
+          {
+            class: "card-actions",
+            role: "group",
+            "aria-label": "Confirm delete",
+          },
           h("span", { class: "muted" }, "Delete this transcript?"),
-          h("button", { type: "button", class: "btn btn-danger", "data-id": `confirm-${summary.id}`, onclick: () => onConfirmDelete(summary.id) }, "Delete"),
-          h("button", { type: "button", class: "btn", onclick: onCancelDelete }, "Keep"),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-danger",
+              "data-id": `confirm-${summary.id}`,
+              onclick: () => onConfirmDelete(summary.id),
+            },
+            "Delete",
+          ),
+          h(
+            "button",
+            { type: "button", class: "btn", onclick: onCancelDelete },
+            "Keep",
+          ),
         )
       : h(
           "div",
           { class: "card-actions" },
-          h("button", { type: "button", class: "btn", "data-id": `download-${summary.id}`, onclick: () => onDownload(summary.id) }, "Download"),
-          h("button", { type: "button", class: "btn", disabled: live, onclick: () => onAskDelete(summary.id) }, "Delete"),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn",
+              "data-id": `download-${summary.id}`,
+              onclick: () => onDownload(summary.id),
+            },
+            "Download",
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn",
+              disabled: live,
+              onclick: () => onAskDelete(summary.id),
+            },
+            "Delete",
+          ),
         ),
   );
 }

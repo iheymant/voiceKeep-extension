@@ -1,0 +1,15 @@
+# Ignore specific files
+src\export\templates\transcript.html
+
+# Ignore folders
+assets/
+docs/
+tests/
+
+# Ignore all files of a particular type
+*.zip
+*.md
+
+# Ignore all files in a folder
+src/legacy/**
+

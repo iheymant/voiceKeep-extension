@@ -36,7 +36,8 @@ export function createHints({ storageKeyFor }) {
     const close = document.createElement("button");
     close.type = "button";
     close.textContent = "Dismiss";
-    close.style.cssText = "font:inherit;cursor:pointer;border:1px solid #888;border-radius:4px;background:#f6f6f4;padding:2px 8px";
+    close.style.cssText =
+      "font:inherit;cursor:pointer;border:1px solid #888;border-radius:4px;background:#f6f6f4;padding:2px 8px";
     close.addEventListener("click", () => {
       try {
         sessionStorage.setItem(dismissedKey(kind), "1");

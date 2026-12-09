@@ -1,4 +1,13 @@
-export function buildDiagnostics({ version, uiLanguage, groups, health, captions, page, entryCount, userAgent }) {
+export function buildDiagnostics({
+  version,
+  uiLanguage,
+  groups,
+  health,
+  captions,
+  page,
+  entryCount,
+  userAgent,
+}) {
   const lines = [
     `VoiceKeep ${version}`,
     `Browser: ${userAgent ?? "unknown"}`,

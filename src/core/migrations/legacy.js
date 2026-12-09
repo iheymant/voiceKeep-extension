@@ -8,14 +8,20 @@ export function convertLegacyMeeting(m, genId) {
     if (Number.isNaN(t)) t = last + 1;
     while (t < last) t += 86_400_000;
     last = t;
-    return { id: genId(), speaker: e.speaker || "Unknown", text: e.text || "", startTime: t, updatedTime: t };
+    return {
+      id: genId(),
+      speaker: e.speaker || "Unknown",
+      text: e.text || "",
+      startTime: t,
+      updatedTime: t,
+    };
   });
 
   let meetingId = null;
   try {
-    meetingId = new URL(m.meetingUrl).pathname.split("/").filter(Boolean).pop() ?? null;
-  } catch {
-  }
+    meetingId =
+      new URL(m.meetingUrl).pathname.split("/").filter(Boolean).pop() ?? null;
+  } catch {}
 
   return {
     version: 1,

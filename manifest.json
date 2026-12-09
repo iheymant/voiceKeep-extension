@@ -24,12 +24,8 @@
   },
   "content_scripts": [
     {
-      "js": [
-        "src/content/loader.js"
-      ],
-      "matches": [
-        "https://meet.google.com/*"
-      ]
+      "js": ["src/content/loader.js"],
+      "matches": ["https://meet.google.com/*"]
     }
   ],
   "web_accessible_resources": [
@@ -40,14 +36,10 @@
         "src/core/*",
         "src/features/*"
       ],
-      "matches": [
-        "https://meet.google.com/*"
-      ]
+      "matches": ["https://meet.google.com/*"]
     }
   ],
-  "permissions": [
-    "storage"
-  ],
+  "permissions": ["storage"],
   "minimum_chrome_version": "116",
   "options_ui": {
     "page": "src/options/options.html",

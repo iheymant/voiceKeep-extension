@@ -6,7 +6,9 @@ export function createExportMenu(defaultFormat) {
   const select = h(
     "select",
     { id: "format-select", "aria-label": "Download format" },
-    exporters.map((e) => h("option", { value: e.id, selected: e.id === defaultFormat }, e.label)),
+    exporters.map((e) =>
+      h("option", { value: e.id, selected: e.id === defaultFormat }, e.label),
+    ),
   );
   return { element: select, value: () => select.value };
 }

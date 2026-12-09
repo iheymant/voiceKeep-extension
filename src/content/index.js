@@ -1,4 +1,10 @@
-import { MSG, ERR, validateRequest, okResponse, errResponse } from "../core/protocol.js";
+import {
+  MSG,
+  ERR,
+  validateRequest,
+  okResponse,
+  errResponse,
+} from "../core/protocol.js";
 import { getSettings, onSettingsChanged } from "../shared/settings.js";
 import { CONTENT_SCHEMA } from "../features/settings.js";
 import { createLogger, initLogger } from "../shared/logger.js";
@@ -53,7 +59,10 @@ async function main() {
     at: Date.now(),
   });
 
-  const link = createWorkerLink({ getSnapshot: () => session?.getSnapshot() ?? idleSnapshot(), logger });
+  const link = createWorkerLink({
+    getSnapshot: () => session?.getSnapshot() ?? idleSnapshot(),
+    logger,
+  });
 
   function syncSession() {
     const code = adapter.getMeetingCode(location);
@@ -61,14 +70,23 @@ async function main() {
 
     const old = session;
     session = null;
-    old?.destroy("navigated").catch((err) => logger.error("session close failed:", err));
+    old
+      ?.destroy("navigated")
+      .catch((err) => logger.error("session close failed:", err));
     if (!code) {
       if (!old) link.publish(idleSnapshot());
       return;
     }
 
     logger.info(`starting session for ${adapter.id}/${code}`);
-    session = createSession({ adapter, meetingCode: code, settings, logger, link, version });
+    session = createSession({
+      adapter,
+      meetingCode: code,
+      settings,
+      logger,
+      link,
+      version,
+    });
   }
 
   syncSession();
@@ -76,7 +94,9 @@ async function main() {
     if (isContextInvalidated()) {
       if (!orphaned) {
         orphaned = true;
-        logger.warn("extension context invalidated; reload this tab to resume capture");
+        logger.warn(
+          "extension context invalidated; reload this tab to resume capture",
+        );
         session?.markStale("orphaned");
       }
       clearInterval(urlTimer);
@@ -96,8 +116,14 @@ async function main() {
   window.addEventListener("pagehide", () => {
     session?.flush();
     const snap = session?.getSnapshot();
-    if (snap) link.ended({ sessionId: snap.sessionId, reason: "navigated", unloading: true });
-    else link.ended({ sessionId: idleId, reason: "navigated", unloading: true });
+    if (snap)
+      link.ended({
+        sessionId: snap.sessionId,
+        reason: "navigated",
+        unloading: true,
+      });
+    else
+      link.ended({ sessionId: idleId, reason: "navigated", unloading: true });
   });
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) link.publish(session?.getSnapshot() ?? idleSnapshot());
@@ -109,20 +135,30 @@ async function main() {
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     const valid = validateRequest(message);
     if (!valid.ok) {
-      if (message?.v !== undefined) sendResponse(errResponse(message.id ?? "", valid.code, valid.message));
+      if (message?.v !== undefined)
+        sendResponse(errResponse(message.id ?? "", valid.code, valid.message));
       return false;
     }
 
     const reply = async () => {
       switch (message.type) {
         case MSG.TAB_PROBE:
-          return okResponse(message.id, { nonce: message.payload.nonce, sessionId: session?.getSnapshot().sessionId ?? null, code: session?.meetingCode ?? null });
+          return okResponse(message.id, {
+            nonce: message.payload.nonce,
+            sessionId: session?.getSnapshot().sessionId ?? null,
+            code: session?.meetingCode ?? null,
+          });
         case MSG.TAB_FLUSH_NOW:
           await session?.flush();
           return okResponse(message.id);
         default:
           if (!message.type.startsWith("session/")) return null;
-          if (!session) return errResponse(message.id, ERR.NO_SESSION, "no meeting in this tab");
+          if (!session)
+            return errResponse(
+              message.id,
+              ERR.NO_SESSION,
+              "no meeting in this tab",
+            );
           return session.handle(message);
       }
     };

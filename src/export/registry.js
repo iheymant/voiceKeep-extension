@@ -7,5 +7,6 @@ const EXPORTERS = [htmlExporter, txtExporter, clipboardExporter, pdfExporter];
 
 const byId = new Map(EXPORTERS.map((e) => [e.id, e]));
 
-export const listExporters = ({ enabledOnly = true } = {}) => EXPORTERS.filter((e) => !enabledOnly || e.enabled);
+export const listExporters = ({ enabledOnly = true } = {}) =>
+  EXPORTERS.filter((e) => !enabledOnly || e.enabled);
 export const getExporter = (id) => byId.get(id) ?? null;

@@ -3,13 +3,20 @@ import { isContextInvalidated, isQuotaError } from "../../shared/storage.js";
 
 const LARGE_TRANSCRIPT_CHARS = 200_000;
 
-export function createAutosaver({ store, getSettings, logger, onResult = () => {}, liveIds = () => [] }) {
+export function createAutosaver({
+  store,
+  getSettings,
+  logger,
+  onResult = () => {},
+  liveIds = () => [],
+}) {
   let debounceTimer = null;
   let intervalTimer = null;
   let stopped = false;
   let saving = null;
 
-  const textSize = () => store.getTranscript().entries.reduce((n, e) => n + e.text.length, 0);
+  const textSize = () =>
+    store.getTranscript().entries.reduce((n, e) => n + e.text.length, 0);
 
   async function flushNow() {
     clearTimeout(debounceTimer);
@@ -33,7 +40,11 @@ export function createAutosaver({ store, getSettings, logger, onResult = () => {
       onResult({ ok: true });
     } catch (err) {
       store.markDirty();
-      const kind = isContextInvalidated() ? "context-invalidated" : isQuotaError(err) ? "quota" : "io";
+      const kind = isContextInvalidated()
+        ? "context-invalidated"
+        : isQuotaError(err)
+          ? "quota"
+          : "io";
       if (kind === "context-invalidated") stop();
       else logger.error(`save failed (${kind}), will retry:`, err);
       onResult({ ok: false, error: { kind, message: err.message } });
@@ -46,12 +57,18 @@ export function createAutosaver({ store, getSettings, logger, onResult = () => {
     if (stopped) return;
     clearTimeout(debounceTimer);
     const base = getSettings().storage.saveDebounceMs;
-    debounceTimer = setTimeout(flushNow, textSize() > LARGE_TRANSCRIPT_CHARS ? Math.max(base, 5000) : base);
+    debounceTimer = setTimeout(
+      flushNow,
+      textSize() > LARGE_TRANSCRIPT_CHARS ? Math.max(base, 5000) : base,
+    );
   }
 
   function start() {
     if (intervalTimer || stopped) return;
-    intervalTimer = setInterval(flushNow, getSettings().storage.autoSaveIntervalMs);
+    intervalTimer = setInterval(
+      flushNow,
+      getSettings().storage.autoSaveIntervalMs,
+    );
   }
 
   function stop() {

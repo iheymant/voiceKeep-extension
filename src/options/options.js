@@ -1,4 +1,11 @@
-import { getSettings, updateSettings, getOverrides, replaceOverrides, resetSettings, onSettingsChanged } from "../shared/settings.js";
+import {
+  getSettings,
+  updateSettings,
+  getOverrides,
+  replaceOverrides,
+  resetSettings,
+  onSettingsChanged,
+} from "../shared/settings.js";
 import { FULL_SCHEMA } from "../shared/full-schema.js";
 import { resolveSettings } from "../core/settings-core.js";
 import { triggerDownload } from "../shared/utils/download.js";
@@ -41,7 +48,11 @@ function draw() {
       },
       onReset: (keys) => {
         keys.forEach((k) => delete errors[k]);
-        save(Object.fromEntries(keys.map((k) => [k, FULL_SCHEMA.find((d) => d.key === k).default])));
+        save(
+          Object.fromEntries(
+            keys.map((k) => [k, FULL_SCHEMA.find((d) => d.key === k).default]),
+          ),
+        );
       },
       onInvalid: (def, message) => {
         errors[def.key] = message;
@@ -74,7 +85,9 @@ async function main() {
   });
 
   $("export-settings").addEventListener("click", async () => {
-    const blob = new Blob([JSON.stringify(await getOverrides(), null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(await getOverrides(), null, 2)], {
+      type: "application/json",
+    });
     triggerDownload(blob, "VoiceKeep_settings.json");
   });
 
@@ -84,7 +97,12 @@ async function main() {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not a settings file");
+      if (
+        parsed === null ||
+        typeof parsed !== "object" ||
+        Array.isArray(parsed)
+      )
+        throw new Error("not a settings file");
       // Invalid values are replaced by defaults when read, so a bad file cannot break the extension.
       resolveSettings(FULL_SCHEMA, parsed);
       await replaceOverrides(parsed);

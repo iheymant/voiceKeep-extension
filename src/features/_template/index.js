@@ -4,12 +4,10 @@ export const templateFeature = {
   description: "One sentence for the options page.",
   enabledByDefault: false,
   contexts: ["content"],
-  settings: [
-  ],
+  settings: [],
   requires: [], // ids of features that must be on
 
-  hooks: {
-  },
+  hooks: {},
 
   popup: { slots: {} },
 };

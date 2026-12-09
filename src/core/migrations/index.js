@@ -9,7 +9,8 @@ const step002 = {
   id: "002-index-per-meeting",
   from: 1,
   to: 2,
-  description: "Move the 0.1.x meetings array to one key per meeting plus an index",
+  description:
+    "Move the 0.1.x meetings array to one key per meeting plus an index",
   up({ legacy }, { genId }) {
     const meetings = Array.isArray(legacy) ? legacy : [];
     const set = {};
@@ -29,14 +30,19 @@ const step003 = {
   id: "003-state-model",
   from: 2,
   to: 3,
-  description: "Mark settings version; existing users skip first-run onboarding",
+  description:
+    "Mark settings version; existing users skip first-run onboarding",
   up({ settings, index, isUpgrade, now }) {
     const set = { "vk:settings": { ...(settings ?? {}), _v: 1 } };
-    if (isUpgrade) set["vk:onboarding"] = { version: 1, completedAt: now, dismissed: [] };
+    if (isUpgrade)
+      set["vk:onboarding"] = { version: 1, completedAt: now, dismissed: [] };
     return {
       set,
       remove: [],
-      backup: { key: "vk:backup:2", value: { settings: settings ?? null, index: index ?? null, at: now } },
+      backup: {
+        key: "vk:backup:2",
+        value: { settings: settings ?? null, index: index ?? null, at: now },
+      },
     };
   },
 };

@@ -12,5 +12,14 @@ export const PLATFORMS = Object.freeze({
 export const DEFAULT_PLATFORM = "meet";
 
 export function getPlatform(id) {
-  return PLATFORMS[id] ?? { id: id ?? "unknown", label: id ?? "Unknown platform", homeUrl: null, icon: null, frames: "top", captionsToggle: null };
+  return (
+    PLATFORMS[id] ?? {
+      id: id ?? "unknown",
+      label: id ?? "Unknown platform",
+      homeUrl: null,
+      icon: null,
+      frames: "top",
+      captionsToggle: null,
+    }
+  );
 }

@@ -1,4 +1,7 @@
-const AREAS = { local: () => chrome.storage.local, session: () => chrome.storage.session };
+const AREAS = {
+  local: () => chrome.storage.local,
+  session: () => chrome.storage.session,
+};
 
 function wrap(action, err) {
   const wrapped = new Error(`storage.${action} failed: ${err?.message ?? err}`);
@@ -23,7 +26,8 @@ export async function getAll(area = "local") {
   }
 }
 
-export const set = (key, value, area = "local") => setMany({ [key]: value }, area);
+export const set = (key, value, area = "local") =>
+  setMany({ [key]: value }, area);
 
 export async function setMany(entries, area = "local") {
   try {
@@ -43,7 +47,10 @@ export async function remove(keys, area = "local") {
 
 export async function bytesInUse() {
   try {
-    return { used: await chrome.storage.local.getBytesInUse(null), quota: chrome.storage.local.QUOTA_BYTES };
+    return {
+      used: await chrome.storage.local.getBytesInUse(null),
+      quota: chrome.storage.local.QUOTA_BYTES,
+    };
   } catch (err) {
     throw wrap("getBytesInUse", err);
   }
@@ -58,7 +65,9 @@ export function onChanged(cb, areas = ["local"]) {
 }
 
 export function allowContentAccessToSession() {
-  return chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS" });
+  return chrome.storage.session.setAccessLevel({
+    accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
+  });
 }
 
 export function isContextInvalidated() {

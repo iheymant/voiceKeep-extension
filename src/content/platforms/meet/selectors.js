@@ -1,28 +1,16 @@
 // Meet DOM
 export const SELECTORS = Object.freeze({
-  captionContainer: [
-    '[aria-label="Captions"]',
-  ],
-  block: [
-    ":scope > *",
-  ],
-  blockIgnoreMarker: [
-    '[aria-label="Jump to the most recent captions"]',
-  ],
-  speaker: [
-    ":scope > :nth-child(1)",
-  ],
-  text: [
-    ":scope > :nth-child(2)",
-  ],
+  captionContainer: ['[aria-label="Captions"]'],
+  block: [":scope > *"],
+  blockIgnoreMarker: ['[aria-label="Jump to the most recent captions"]'],
+  speaker: [":scope > :nth-child(1)"],
+  text: [":scope > :nth-child(2)"],
   // Inside a block: the speaker's profile picture (an <img>). Optional: without it, exports
   // show initials instead of a picture.
   avatar: [],
 
   // CC button reading. Never gates capture on its own.
-  captionsButtonOn: [
-    '[aria-label="Turn off captions"]',
-  ],
+  captionsButtonOn: ['[aria-label="Turn off captions"]'],
   captionsButtonOff: [],
 
   inCall: [],

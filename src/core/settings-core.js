@@ -9,7 +9,10 @@ export function getPath(obj, path) {
 export function setPath(obj, path, value) {
   const [head, ...rest] = path.split(".");
   const base = isObj(obj) ? obj : {};
-  return { ...base, [head]: rest.length ? setPath(base[head], rest.join("."), value) : value };
+  return {
+    ...base,
+    [head]: rest.length ? setPath(base[head], rest.join("."), value) : value,
+  };
 }
 
 function unsetPath(obj, path) {
@@ -37,29 +40,45 @@ export function buildSchema(...contributions) {
 }
 
 export function withEnumOptions(schema, key, options) {
-  return schema.map((d) => (d.key === key ? { ...d, validate: { ...d.validate, options } } : d));
+  return schema.map((d) =>
+    d.key === key ? { ...d, validate: { ...d.validate, options } } : d,
+  );
 }
 
 export function coerce(def, raw) {
   const v = def.validate ?? {};
   switch (def.type) {
     case "boolean":
-      return typeof raw === "boolean" ? { value: raw, valid: true } : { value: def.default, valid: false };
+      return typeof raw === "boolean"
+        ? { value: raw, valid: true }
+        : { value: def.default, valid: false };
     case "int":
     case "number": {
-      const n = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
+      const n =
+        typeof raw === "number"
+          ? raw
+          : typeof raw === "string" && raw.trim() !== ""
+            ? Number(raw)
+            : NaN;
       if (!Number.isFinite(n)) return { value: def.default, valid: false };
       const whole = def.type === "int" ? Math.round(n) : n;
-      const clamped = Math.min(v.max ?? Infinity, Math.max(v.min ?? -Infinity, whole));
+      const clamped = Math.min(
+        v.max ?? Infinity,
+        Math.max(v.min ?? -Infinity, whole),
+      );
       return { value: clamped, valid: clamped === whole };
     }
     case "enum":
-      return v.options?.includes(raw) ? { value: raw, valid: true } : { value: def.default, valid: false };
+      return v.options?.includes(raw)
+        ? { value: raw, valid: true }
+        : { value: def.default, valid: false };
     case "string":
     case "secret": {
       if (typeof raw !== "string") return { value: def.default, valid: false };
-      if (v.maxLength && raw.length > v.maxLength) return { value: def.default, valid: false };
-      if (v.pattern && !new RegExp(v.pattern).test(raw)) return { value: def.default, valid: false };
+      if (v.maxLength && raw.length > v.maxLength)
+        return { value: def.default, valid: false };
+      if (v.pattern && !new RegExp(v.pattern).test(raw))
+        return { value: def.default, valid: false };
       return { value: raw, valid: true };
     }
     default:
@@ -102,7 +121,10 @@ export function applyPatch(schema, overrides, patch) {
     const d = schema.find((x) => x.key === key);
     if (d) {
       const { value: coerced } = coerce(d, value);
-      out = coerced === d.default ? unsetPath(out, key) : setPath(out, key, coerced);
+      out =
+        coerced === d.default
+          ? unsetPath(out, key)
+          : setPath(out, key, coerced);
     } else {
       out = setPath(out, key, value);
     }

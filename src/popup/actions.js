@@ -1,31 +1,44 @@
 import { MSG, ERR, sendToTab, sendToWorker } from "../shared/messages.js";
 import { STORAGE_KEYS } from "../shared/constants.js";
 import * as storage from "../shared/storage.js";
-import { getMeeting, deleteMeeting, patchIndexEntry } from "../shared/meeting-repository.js";
+import {
+  getMeeting,
+  deleteMeeting,
+  patchIndexEntry,
+} from "../shared/meeting-repository.js";
 import { exportTranscript } from "../export/export-manager.js";
 import { triggerDownload } from "../shared/utils/download.js";
 import { getPlatform } from "../shared/platforms.js";
 import { uuid } from "../shared/utils/ids.js";
 import { TOASTS } from "../core/copy.js";
 
-const reasonFor = (error) => (error.code === ERR.TIMEOUT ? TOASTS.timeout : TOASTS.unreachable);
+const reasonFor = (error) =>
+  error.code === ERR.TIMEOUT ? TOASTS.timeout : TOASTS.unreachable;
 
-
-export async function sessionCommand(tabId, type, payload = {}, verb = "update") {
+export async function sessionCommand(
+  tabId,
+  type,
+  payload = {},
+  verb = "update",
+) {
   const id = uuid();
   let response = await sendToTab(tabId, type, payload, { id });
-  if (!response.ok && response.error.retryable) response = await sendToTab(tabId, type, payload, { id });
+  if (!response.ok && response.error.retryable)
+    response = await sendToTab(tabId, type, payload, { id });
   if (response.ok) return { ok: true, data: response.data };
-  const message = response.error.code === ERR.NO_RECEIVER || response.error.code === ERR.TIMEOUT
-    ? reasonFor(response.error)
-    : TOASTS.actionFailed(verb, response.error.message);
+  const message =
+    response.error.code === ERR.NO_RECEIVER ||
+    response.error.code === ERR.TIMEOUT
+      ? reasonFor(response.error)
+      : TOASTS.actionFailed(verb, response.error.message);
   return { ok: false, message };
 }
 
 export async function switchToTab(entry) {
   try {
     await chrome.tabs.update(entry.tabId, { active: true });
-    if (entry.windowId != null) await chrome.windows.update(entry.windowId, { focused: true });
+    if (entry.windowId != null)
+      await chrome.windows.update(entry.windowId, { focused: true });
     window.close();
     return { ok: true };
   } catch {
@@ -59,7 +72,12 @@ export async function copyText(text) {
 }
 
 export async function copyDiagnostics(tabId) {
-  const response = await sendToTab(tabId, MSG.SESSION_DIAGNOSTICS, {}, { retry: true });
+  const response = await sendToTab(
+    tabId,
+    MSG.SESSION_DIAGNOSTICS,
+    {},
+    { retry: true },
+  );
   if (!response.ok) return { ok: false, message: reasonFor(response.error) };
   return copyText(response.data.text);
 }
@@ -67,8 +85,12 @@ export async function copyDiagnostics(tabId) {
 export async function exportMeeting(id, format, settings, logger = console) {
   try {
     const transcript = await getMeeting(id);
-    if (!transcript) return { ok: false, message: "That meeting is no longer saved." };
-    const out = await exportTranscript(format, transcript, { settings, logger });
+    if (!transcript)
+      return { ok: false, message: "That meeting is no longer saved." };
+    const out = await exportTranscript(format, transcript, {
+      settings,
+      logger,
+    });
     if (out.delivery === "clipboard") {
       const copied = await copyText(out.text);
       if (!copied.ok) return copied;
@@ -95,16 +117,31 @@ export async function removeMeeting(id) {
 
 export async function acknowledgeEnded(sessionId, recordId) {
   await sendToWorker(MSG.REGISTRY_ACK_ENDED, { sessionId });
-  if (recordId) await patchIndexEntry(recordId, { acknowledgedAt: Date.now() }).catch(() => {});
+  if (recordId)
+    await patchIndexEntry(recordId, { acknowledgedAt: Date.now() }).catch(
+      () => {},
+    );
   return { ok: true };
 }
 
 export async function finishOnboarding() {
-  const current = (await storage.get(STORAGE_KEYS.ONBOARDING, null)) ?? { version: 1, dismissed: [] };
-  await storage.set(STORAGE_KEYS.ONBOARDING, { ...current, completedAt: Date.now() });
+  const current = (await storage.get(STORAGE_KEYS.ONBOARDING, null)) ?? {
+    version: 1,
+    dismissed: [],
+  };
+  await storage.set(STORAGE_KEYS.ONBOARDING, {
+    ...current,
+    completedAt: Date.now(),
+  });
 }
 
 export async function dismissBanner(key) {
-  const current = (await storage.get(STORAGE_KEYS.ONBOARDING, null)) ?? { version: 1, dismissed: [] };
-  await storage.set(STORAGE_KEYS.ONBOARDING, { ...current, dismissed: [...(current.dismissed ?? []), key] });
+  const current = (await storage.get(STORAGE_KEYS.ONBOARDING, null)) ?? {
+    version: 1,
+    dismissed: [],
+  };
+  await storage.set(STORAGE_KEYS.ONBOARDING, {
+    ...current,
+    dismissed: [...(current.dismissed ?? []), key],
+  });
 }

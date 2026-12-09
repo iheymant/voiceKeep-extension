@@ -16,7 +16,8 @@ export const STORAGE_KEYS = Object.freeze({
 });
 
 export const meetingKey = (id) => `${STORAGE_KEYS.MEETING_PREFIX}${id}`;
-export const prefKey = (platform, code) => `${STORAGE_KEYS.PREF_PREFIX}${platform}:${code}`;
+export const prefKey = (platform, code) =>
+  `${STORAGE_KEYS.PREF_PREFIX}${platform}:${code}`;
 
 export const PREF_TTL_MS = 6 * 60 * 60_000;
 export const UNDO_WINDOW_MS = 8000;

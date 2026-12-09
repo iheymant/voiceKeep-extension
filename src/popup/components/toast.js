@@ -7,7 +7,19 @@ export function createToaster(root) {
       clearTimeout(timer);
       root.replaceChildren(
         h("span", {}, text),
-        action && h("button", { type: "button", class: "link", onclick: () => { hide(); action.run(); } }, action.label),
+        action &&
+          h(
+            "button",
+            {
+              type: "button",
+              class: "link",
+              onclick: () => {
+                hide();
+                action.run();
+              },
+            },
+            action.label,
+          ),
       );
       timer = setTimeout(hide, ms);
     },

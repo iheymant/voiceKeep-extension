@@ -1,7 +1,14 @@
 import { UNKNOWN_SPEAKER } from "../../../shared/constants.js";
 import { cleanText } from "../../../shared/utils/text.js";
 import { SELECTORS } from "./selectors.js";
-import { queryAll, queryFirst, textOf, isHidden, describeSelectors, createRateLimitedWarn } from "../dom-utils.js";
+import {
+  queryAll,
+  queryFirst,
+  textOf,
+  isHidden,
+  describeSelectors,
+  createRateLimitedWarn,
+} from "../dom-utils.js";
 
 export function createCaptionParser({ selectors = SELECTORS, logger }) {
   const ids = new WeakMap();
@@ -26,11 +33,17 @@ export function createCaptionParser({ selectors = SELECTORS, logger }) {
       const textEl = queryFirst(el, selectors.text, logger);
       if (!speakerEl) {
         result.warnings++;
-        warn("speaker", `speaker name not found in caption block, tried: ${describeSelectors(selectors.speaker)}`);
+        warn(
+          "speaker",
+          `speaker name not found in caption block, tried: ${describeSelectors(selectors.speaker)}`,
+        );
       }
       if (!textEl) {
         result.warnings++;
-        warn("text", `caption text not found in caption block, tried: ${describeSelectors(selectors.text)}`);
+        warn(
+          "text",
+          `caption text not found in caption block, tried: ${describeSelectors(selectors.text)}`,
+        );
         continue;
       }
       const avatarEl = queryFirst(el, selectors.avatar, logger);
@@ -38,7 +51,10 @@ export function createCaptionParser({ selectors = SELECTORS, logger }) {
         blockId: blockIdFor(el),
         speaker: cleanText(textOf(speakerEl)) || UNKNOWN_SPEAKER,
         text: cleanText(textOf(textEl)),
-        avatarUrl: avatarEl?.tagName === "IMG" ? avatarEl.currentSrc || avatarEl.src || null : null,
+        avatarUrl:
+          avatarEl?.tagName === "IMG"
+            ? avatarEl.currentSrc || avatarEl.src || null
+            : null,
       });
     }
     return result;

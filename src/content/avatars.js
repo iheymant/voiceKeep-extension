@@ -7,7 +7,10 @@ function loadImage(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
-    const timer = setTimeout(() => reject(new Error("timed out")), LOAD_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => reject(new Error("timed out")),
+      LOAD_TIMEOUT_MS,
+    );
     img.onload = () => {
       clearTimeout(timer);
       resolve(img);
@@ -29,11 +32,25 @@ export async function pictureToDataUrl(url, { size = SIZE } = {}) {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, size, size);
-  ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+  ctx.drawImage(
+    img,
+    (img.naturalWidth - side) / 2,
+    (img.naturalHeight - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    size,
+    size,
+  );
   return canvas.toDataURL("image/jpeg", 0.8);
 }
 
-export function createAvatarCollector({ logger, onChange, load = pictureToDataUrl }) {
+export function createAvatarCollector({
+  logger,
+  onChange,
+  load = pictureToDataUrl,
+}) {
   const pictures = new Map();
   const attempts = new Map();
   const pending = new Set();
@@ -45,7 +62,9 @@ export function createAvatarCollector({ logger, onChange, load = pictureToDataUr
       pictures.set(speaker, await load(url));
       onChange();
     } catch (err) {
-      logger.debug(`no picture saved for a speaker (${err.message}); exports will use initials`);
+      logger.debug(
+        `no picture saved for a speaker (${err.message}); exports will use initials`,
+      );
     } finally {
       pending.delete(speaker);
     }
@@ -54,13 +73,17 @@ export function createAvatarCollector({ logger, onChange, load = pictureToDataUr
   return {
     see(captions) {
       for (const c of captions) {
-        if (!c.avatarUrl || !/^(https:|data:image\/)/.test(c.avatarUrl)) continue;
+        if (!c.avatarUrl || !/^(https:|data:image\/)/.test(c.avatarUrl))
+          continue;
         if (pictures.has(c.speaker) || pending.has(c.speaker)) continue;
         if ((attempts.get(c.speaker) ?? 0) >= MAX_ATTEMPTS) continue;
         if (pictures.size + pending.size >= MAX_SPEAKERS) continue;
         fetchFor(c.speaker, c.avatarUrl);
       }
     },
-    forSpeakers: (names) => Object.fromEntries(names.filter((n) => pictures.has(n)).map((n) => [n, pictures.get(n)])),
+    forSpeakers: (names) =>
+      Object.fromEntries(
+        names.filter((n) => pictures.has(n)).map((n) => [n, pictures.get(n)]),
+      ),
   };
 }

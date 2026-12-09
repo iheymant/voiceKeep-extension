@@ -1,7 +1,12 @@
 import { STORAGE_KEYS } from "./constants.js";
 import * as storage from "./storage.js";
 import { BASE_SCHEMA } from "../core/settings-schema.js";
-import { defaultsOf, resolveSettings, applyPatch, mergeNested } from "../core/settings-core.js";
+import {
+  defaultsOf,
+  resolveSettings,
+  applyPatch,
+  mergeNested,
+} from "../core/settings-core.js";
 
 export const DEFAULT_SETTINGS = Object.freeze(defaultsOf(BASE_SCHEMA));
 
@@ -14,7 +19,11 @@ const warnOnce = (key, raw) => {
 
 export async function getSettings(schema = BASE_SCHEMA) {
   try {
-    return resolveSettings(schema, await storage.get(STORAGE_KEYS.SETTINGS, {}), warnOnce);
+    return resolveSettings(
+      schema,
+      await storage.get(STORAGE_KEYS.SETTINGS, {}),
+      warnOnce,
+    );
   } catch (err) {
     console.error("[VoiceKeep] could not read settings, using defaults", err);
     return resolveSettings(schema, {});
@@ -44,7 +53,13 @@ export async function replaceOverrides(overrides) {
 export function onSettingsChanged(cb, schema = BASE_SCHEMA) {
   return storage.onChanged((changes) => {
     if (STORAGE_KEYS.SETTINGS in changes) {
-      cb(resolveSettings(schema, changes[STORAGE_KEYS.SETTINGS].newValue ?? {}, warnOnce));
+      cb(
+        resolveSettings(
+          schema,
+          changes[STORAGE_KEYS.SETTINGS].newValue ?? {},
+          warnOnce,
+        ),
+      );
     }
   });
 }

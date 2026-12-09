@@ -34,7 +34,8 @@ export async function createStore(onChange) {
   }, ["local", "session"]);
 
   sendToWorker(MSG.REGISTRY_REFRESH, {}).then((r) => {
-    if (!r.ok) console.warn("[VoiceKeep][popup] registry refresh failed:", r.error.code);
+    if (!r.ok)
+      console.warn("[VoiceKeep][popup] registry refresh failed:", r.error.code);
   });
 
   return {

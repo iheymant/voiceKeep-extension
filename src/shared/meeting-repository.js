@@ -16,7 +16,9 @@ function applyRetention(index, { maxMeetings, retentionDays, keepIds, now }) {
   const dropped = [];
   index.forEach((s, i) => {
     const tooMany = i >= maxMeetings;
-    const tooOld = retentionDays > 0 && now - (s.endedAt ?? s.startedAt) > retentionDays * DAY_MS;
+    const tooOld =
+      retentionDays > 0 &&
+      now - (s.endedAt ?? s.startedAt) > retentionDays * DAY_MS;
     const protectedId = i === 0 || keepIds.includes(s.id); // never the newest, never a live one
     (!protectedId && (tooMany || tooOld) ? dropped : keep).push(s);
   });
@@ -24,7 +26,12 @@ function applyRetention(index, { maxMeetings, retentionDays, keepIds, now }) {
 }
 
 export function saveMeeting(transcript, opts = {}) {
-  const { maxMeetings = 25, retentionDays = 0, autoPruneOnFull = false, liveIds = [] } = opts;
+  const {
+    maxMeetings = 25,
+    retentionDays = 0,
+    autoPruneOnFull = false,
+    liveIds = [],
+  } = opts;
   return storage.withLock(INDEX_LOCK, async () => {
     const current = await storage.get(STORAGE_KEYS.INDEX, []);
     const previous = current.find((s) => s.id === transcript.id);
@@ -32,12 +39,18 @@ export function saveMeeting(transcript, opts = {}) {
     index.push(summarize(transcript, previous));
     index.sort((a, b) => b.startedAt - a.startedAt);
 
-    const write = (idx) => storage.setMany({ [meetingKey(transcript.id)]: transcript, [STORAGE_KEYS.INDEX]: idx });
+    const write = (idx) =>
+      storage.setMany({
+        [meetingKey(transcript.id)]: transcript,
+        [STORAGE_KEYS.INDEX]: idx,
+      });
     try {
       await write(index);
     } catch (err) {
       if (!autoPruneOnFull || !storage.isQuotaError(err)) throw err;
-      const victim = [...index].reverse().find((s) => s.id !== transcript.id && !liveIds.includes(s.id));
+      const victim = [...index]
+        .reverse()
+        .find((s) => s.id !== transcript.id && !liveIds.includes(s.id));
       if (!victim) throw err;
       await storage.remove(meetingKey(victim.id));
       index = index.filter((s) => s.id !== victim.id);
@@ -59,7 +72,9 @@ export function saveMeeting(transcript, opts = {}) {
 
 export function deleteMeeting(id) {
   return storage.withLock(INDEX_LOCK, async () => {
-    const index = (await storage.get(STORAGE_KEYS.INDEX, [])).filter((s) => s.id !== id);
+    const index = (await storage.get(STORAGE_KEYS.INDEX, [])).filter(
+      (s) => s.id !== id,
+    );
     await storage.set(STORAGE_KEYS.INDEX, index);
     await storage.remove(meetingKey(id));
   });
@@ -76,7 +91,10 @@ export function deleteAllMeetings() {
 export function patchIndexEntry(id, patch) {
   return storage.withLock(INDEX_LOCK, async () => {
     const index = await storage.get(STORAGE_KEYS.INDEX, []);
-    await storage.set(STORAGE_KEYS.INDEX, index.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+    await storage.set(
+      STORAGE_KEYS.INDEX,
+      index.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    );
   });
 }
 
@@ -89,7 +107,9 @@ export function setMeetingStatus(id, { status, endReason }) {
     const previous = index.find((s) => s.id === id);
     await storage.setMany({
       [meetingKey(id)]: next,
-      [STORAGE_KEYS.INDEX]: index.map((s) => (s.id === id ? summarize(normalizeTranscript(next), previous) : s)),
+      [STORAGE_KEYS.INDEX]: index.map((s) =>
+        s.id === id ? summarize(normalizeTranscript(next), previous) : s,
+      ),
     });
     return true;
   });

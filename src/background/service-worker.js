@@ -1,4 +1,10 @@
-import { MSG, ERR, validateRequest, okResponse, errResponse } from "../core/protocol.js";
+import {
+  MSG,
+  ERR,
+  validateRequest,
+  okResponse,
+  errResponse,
+} from "../core/protocol.js";
 import { createLogger, initLogger } from "../shared/logger.js";
 import { getSettings } from "../shared/settings.js";
 import { WORKER_HANDLERS } from "../features/worker-registry.js";
@@ -14,7 +20,10 @@ const badge = createBadge({ getSettings });
 const registry = createRegistry({
   logger,
   getUpdatedAt: () => updatedAt,
-  onChange: (entries) => badge.update(entries).catch((err) => logger.warn("badge update failed:", err.message)),
+  onChange: (entries) =>
+    badge
+      .update(entries)
+      .catch((err) => logger.warn("badge update failed:", err.message)),
 });
 
 // Listeners must be registered synchronously at top level so a cold-started worker catches the event that woke it.
@@ -27,7 +36,8 @@ chrome.runtime.onConnect.addListener((port) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const valid = validateRequest(message);
   if (!valid.ok) {
-    if (message?.v !== undefined) sendResponse(errResponse(message.id ?? "", valid.code, valid.message));
+    if (message?.v !== undefined)
+      sendResponse(errResponse(message.id ?? "", valid.code, valid.message));
     return false;
   }
   const { id, type, payload } = message;
@@ -41,8 +51,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         registry.ack(payload.sessionId);
         return okResponse(id);
       case MSG.FEATURE_REQUEST: {
-        const handler = WORKER_HANDLERS[`${payload.featureId}/${payload.action}`];
-        if (!handler) return errResponse(id, ERR.UNKNOWN_TYPE, `${payload.featureId}/${payload.action}`);
+        const handler =
+          WORKER_HANDLERS[`${payload.featureId}/${payload.action}`];
+        if (!handler)
+          return errResponse(
+            id,
+            ERR.UNKNOWN_TYPE,
+            `${payload.featureId}/${payload.action}`,
+          );
         return okResponse(id, (await handler(payload.data, sender)) ?? {});
       }
       default:

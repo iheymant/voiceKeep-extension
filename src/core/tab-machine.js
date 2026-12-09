@@ -47,7 +47,12 @@ export function configFromSettings(settings) {
   };
 }
 
-const emptyCounters = () => ({ entries: 0, speakers: 0, last: null, lastEntryAt: null });
+const emptyCounters = () => ({
+  entries: 0,
+  speakers: 0,
+  last: null,
+  lastEntryAt: null,
+});
 
 export function createState({ sessionId, meetingCode, platform, config, at }) {
   return {
@@ -78,14 +83,20 @@ export function createState({ sessionId, meetingCode, platform, config, at }) {
   };
 }
 
-
-export const isCapturing = (s) => s.page === "in-call" && s.captions === "on" && s.recorder === "capturing";
+export const isCapturing = (s) =>
+  s.page === "in-call" && s.captions === "on" && s.recorder === "capturing";
 
 const openGap = (gaps, reason, at) =>
-  gaps.some((g) => g.reason === reason && g.to === undefined) ? gaps : [...gaps, { from: at, reason }];
+  gaps.some((g) => g.reason === reason && g.to === undefined)
+    ? gaps
+    : [...gaps, { from: at, reason }];
 
 const closeGap = (gaps, reason, at) =>
-  gaps.map((g) => (g.to === undefined && (reason === null || g.reason === reason) ? { ...g, to: at } : g));
+  gaps.map((g) =>
+    g.to === undefined && (reason === null || g.reason === reason)
+      ? { ...g, to: at }
+      : g,
+  );
 
 export function reduce(state, event) {
   switch (event.type) {
@@ -104,27 +115,50 @@ export function reduce(state, event) {
     case E.USER_CLEAR:
       return onUserClear(state, event);
     case E.USER_UNDO_CLEAR:
-      return { state: { ...state, sessionId: event.sessionId }, effects: [{ type: F.RESTORE_STORE, token: event.token }] };
+      return {
+        state: { ...state, sessionId: event.sessionId },
+        effects: [{ type: F.RESTORE_STORE, token: event.token }],
+      };
     case E.USER_END_AND_SAVE:
       return onEndAndSave(state, event);
     case E.ACK_ENDED:
       return { state: { ...state, acknowledgedAt: event.at }, effects: [] };
     case E.CALL_ENDED:
-      return state.page === "in-call" ? endCall(state, event.reason ?? "left", event.at) : none(state);
+      return state.page === "in-call"
+        ? endCall(state, event.reason ?? "left", event.at)
+        : none(state);
     case E.SAVE_RESULT:
       return onSaveResult(state, event);
     case E.STALE:
-      return { state: { ...state, stale: { reason: event.reason } }, effects: [{ type: F.SHOW_HINT, kind: "stale" }] };
+      return {
+        state: { ...state, stale: { reason: event.reason } },
+        effects: [{ type: F.SHOW_HINT, kind: "stale" }],
+      };
     case E.STORAGE_WIPED:
       return {
-        state: { ...state, sessionId: event.sessionId, counters: emptyCounters(), wipedAt: event.at },
-        effects: [{ type: F.RESET_STORE, sessionId: event.sessionId, keepOld: false, undo: false }],
+        state: {
+          ...state,
+          sessionId: event.sessionId,
+          counters: emptyCounters(),
+          wipedAt: event.at,
+        },
+        effects: [
+          {
+            type: F.RESET_STORE,
+            sessionId: event.sessionId,
+            keepOld: false,
+            undo: false,
+          },
+        ],
       };
     case E.SETTINGS_CHANGED:
       return { state: { ...state, config: event.config }, effects: [] };
     case E.SESSION_RESTORED:
       return event.paused
-        ? { state: { ...state, recorder: "paused", userPaused: true }, effects: [] }
+        ? {
+            state: { ...state, recorder: "paused", userPaused: true },
+            effects: [],
+          }
         : none(state);
     default:
       return none(state);
@@ -136,16 +170,29 @@ const none = (state) => ({ state, effects: [] });
 function readCaptions(signals, parse) {
   const failing = parse?.health === "failing";
   if (signals.container && !failing) return "on";
-  if ((signals.container && failing) || (!signals.container && signals.captions === "on")) return "unreadable";
+  if (
+    (signals.container && failing) ||
+    (!signals.container && signals.captions === "on")
+  )
+    return "unreadable";
   return signals.captions === "off" ? "off" : "unknown";
 }
 
 function onObserved(state, ev) {
   const { signals, parse, at } = ev;
-  let s = { ...state, pageConfidence: signals.confidence ?? "low", title: signals.title ?? state.title };
+  let s = {
+    ...state,
+    pageConfidence: signals.confidence ?? "low",
+    title: signals.title ?? state.title,
+  };
   const effects = [];
 
-  if (s.page === "in-call" && (signals.page === "ended" || signals.page === "home" || signals.page === "lobby")) {
+  if (
+    s.page === "in-call" &&
+    (signals.page === "ended" ||
+      signals.page === "home" ||
+      signals.page === "lobby")
+  ) {
     return endCall(s, signals.ended?.reason ?? "left", at);
   }
 
@@ -157,10 +204,23 @@ function onObserved(state, ev) {
     if (s.page === "ended") {
       const withinWindow = at - s.endedAt <= s.config.rejoinMergeMs;
       if (withinWindow) {
-        s = { ...s, page: "in-call", endedAt: null, endReason: null, acknowledgedAt: null, gaps: closeGap(s.gaps, "rejoin", at) };
+        s = {
+          ...s,
+          page: "in-call",
+          endedAt: null,
+          endReason: null,
+          acknowledgedAt: null,
+          gaps: closeGap(s.gaps, "rejoin", at),
+        };
       } else {
         s = {
-          ...createState({ sessionId: ev.sessionId, meetingCode: s.meetingCode, platform: s.platform, config: s.config, at }),
+          ...createState({
+            sessionId: ev.sessionId,
+            meetingCode: s.meetingCode,
+            platform: s.platform,
+            config: s.config,
+            at,
+          }),
           page: "in-call",
           pageConfidence: s.pageConfidence,
           title: s.title,
@@ -168,7 +228,11 @@ function onObserved(state, ev) {
         effects.push({ type: F.NEW_SESSION, sessionId: s.sessionId, at });
       }
     } else {
-      s = { ...s, page: "in-call", recorder: s.userPaused ? "paused" : "ready" };
+      s = {
+        ...s,
+        page: "in-call",
+        recorder: s.userPaused ? "paused" : "ready",
+      };
       effects.push({ type: F.NEW_SESSION, sessionId: s.sessionId, at });
     }
   }
@@ -179,8 +243,13 @@ function onObserved(state, ev) {
   if (raw !== s.captionsRaw) s = { ...s, captionsRaw: raw, captionsRawAt: at };
 
   if (raw === "on" && s.captions !== "on") {
-    s = { ...s, captions: "on", gaps: closeGap(closeGap(s.gaps, "captions-off", at), "unreadable", at) };
-    if (s.recorder === "ready" && s.config.autoStart && !s.userPaused) s = { ...s, recorder: "capturing" };
+    s = {
+      ...s,
+      captions: "on",
+      gaps: closeGap(closeGap(s.gaps, "captions-off", at), "unreadable", at),
+    };
+    if (s.recorder === "ready" && s.config.autoStart && !s.userPaused)
+      s = { ...s, recorder: "capturing" };
     if (s.recorder === "capturing") {
       s = { ...s, startedAt: s.startedAt ?? at };
       effects.push({ type: F.START_CAPTURE });
@@ -197,10 +266,22 @@ function onTick(state, { at }) {
   const effects = [];
   let s = state;
 
-  if (raw === "unreadable" && captions !== "unreadable" && waited >= config.unreadableAfterMs) {
-    s = { ...s, captions: "unreadable", gaps: openGap(closeGap(s.gaps, "captions-off", at), "unreadable", at) };
+  if (
+    raw === "unreadable" &&
+    captions !== "unreadable" &&
+    waited >= config.unreadableAfterMs
+  ) {
+    s = {
+      ...s,
+      captions: "unreadable",
+      gaps: openGap(closeGap(s.gaps, "captions-off", at), "unreadable", at),
+    };
     effects.push({ type: F.FLUSH }, { type: F.STOP_CAPTURE });
-  } else if ((raw === "off" || raw === "unknown") && captions !== "off" && waited >= config.captionsOffGraceMs) {
+  } else if (
+    (raw === "off" || raw === "unknown") &&
+    captions !== "off" &&
+    waited >= config.captionsOffGraceMs
+  ) {
     const hadCaptions = captions === "on" || captions === "unreadable";
     s = { ...s, captions: "off", gaps: closeGap(s.gaps, "unreadable", at) };
     if (hadCaptions) {
@@ -225,7 +306,8 @@ function onEntryCommitted(state, { counters, at }) {
 }
 
 function onUserStart(state, { at }) {
-  if (state.page !== "in-call" || state.recorder !== "ready") return none(state);
+  if (state.page !== "in-call" || state.recorder !== "ready")
+    return none(state);
   let s = { ...state, recorder: "capturing" };
   const effects = [];
   if (s.captions === "on") {
@@ -236,9 +318,15 @@ function onUserStart(state, { at }) {
 }
 
 function onUserPause(state, { at }) {
-  if (state.page !== "in-call" || state.recorder === "paused") return none(state);
+  if (state.page !== "in-call" || state.recorder === "paused")
+    return none(state);
   return {
-    state: { ...state, recorder: "paused", userPaused: true, gaps: openGap(state.gaps, "paused", at) },
+    state: {
+      ...state,
+      recorder: "paused",
+      userPaused: true,
+      gaps: openGap(state.gaps, "paused", at),
+    },
     effects: [
       { type: F.FLUSH },
       { type: F.SEAL_STRATEGY },
@@ -249,9 +337,18 @@ function onUserPause(state, { at }) {
 }
 
 function onUserResume(state, { at }) {
-  if (state.page !== "in-call" || state.recorder !== "paused") return none(state);
-  let s = { ...state, recorder: "capturing", userPaused: false, gaps: closeGap(state.gaps, "paused", at) };
-  const effects = [{ type: F.ARM_IGNORE_UNTIL_CHANGE }, { type: F.PERSIST_PREF, paused: false, at }];
+  if (state.page !== "in-call" || state.recorder !== "paused")
+    return none(state);
+  let s = {
+    ...state,
+    recorder: "capturing",
+    userPaused: false,
+    gaps: closeGap(state.gaps, "paused", at),
+  };
+  const effects = [
+    { type: F.ARM_IGNORE_UNTIL_CHANGE },
+    { type: F.PERSIST_PREF, paused: false, at },
+  ];
   if (s.captions === "on") {
     s = { ...s, startedAt: s.startedAt ?? at };
     effects.push({ type: F.START_CAPTURE });
@@ -261,15 +358,33 @@ function onUserResume(state, { at }) {
 
 function onUserClear(state, ev) {
   return {
-    state: { ...state, sessionId: ev.sessionId, counters: emptyCounters(), wipedAt: null },
-    effects: [{ type: F.RESET_STORE, sessionId: ev.sessionId, token: ev.token, keepOld: true, undo: true }],
+    state: {
+      ...state,
+      sessionId: ev.sessionId,
+      counters: emptyCounters(),
+      wipedAt: null,
+    },
+    effects: [
+      {
+        type: F.RESET_STORE,
+        sessionId: ev.sessionId,
+        token: ev.token,
+        keepOld: true,
+        undo: true,
+      },
+    ],
   };
 }
 
 function onEndAndSave(state, { at }) {
   if (state.page !== "in-call") return none(state);
   return {
-    state: { ...state, recorder: "paused", userPaused: true, gaps: openGap(state.gaps, "paused", at) },
+    state: {
+      ...state,
+      recorder: "paused",
+      userPaused: true,
+      gaps: openGap(state.gaps, "paused", at),
+    },
     effects: [
       { type: F.FLUSH },
       { type: F.SEAL_STRATEGY },
@@ -302,11 +417,26 @@ function endCall(state, reason, at) {
 }
 
 function onSaveResult(state, { ok, error }) {
-  if (ok) return { state: { ...state, saveHealth: "ok", saveFailures: 0 }, effects: [] };
+  if (ok)
+    return {
+      state: { ...state, saveHealth: "ok", saveFailures: 0 },
+      effects: [],
+    };
   if (error?.kind === "context-invalidated") {
-    return { state: { ...state, stale: { reason: "orphaned" } }, effects: [{ type: F.SHOW_HINT, kind: "stale" }] };
+    return {
+      state: { ...state, stale: { reason: "orphaned" } },
+      effects: [{ type: F.SHOW_HINT, kind: "stale" }],
+    };
   }
-  if (error?.kind === "quota") return { state: { ...state, saveHealth: "quota" }, effects: [] };
+  if (error?.kind === "quota")
+    return { state: { ...state, saveHealth: "quota" }, effects: [] };
   const failures = state.saveFailures + 1;
-  return { state: { ...state, saveFailures: failures, saveHealth: failures < 3 ? "retrying" : "failing" }, effects: [] };
+  return {
+    state: {
+      ...state,
+      saveFailures: failures,
+      saveHealth: failures < 3 ? "retrying" : "failing",
+    },
+    effects: [],
+  };
 }

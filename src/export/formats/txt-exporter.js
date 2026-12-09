@@ -1,4 +1,8 @@
-import { formatClock, formatDateTime, formatDuration } from "../../shared/utils/time.js";
+import {
+  formatClock,
+  formatDateTime,
+  formatDuration,
+} from "../../shared/utils/time.js";
 
 export function renderText(model) {
   const { header, options } = model;
@@ -18,7 +22,9 @@ export function renderText(model) {
       return `-- ${gap.label}, ${formatClock(gap.from)} to ${formatClock(gap.to)} --`;
     }
     const { turn } = item;
-    const stamp = options.showTimestamps ? `[${formatClock(turn.startTime)}] ` : "";
+    const stamp = options.showTimestamps
+      ? `[${formatClock(turn.startTime)}] `
+      : "";
     return `${stamp}${turn.speaker}\n${turn.entries.map((e) => e.text).join("\n")}`;
   });
   lines.push(blocks.join("\n\n") || "No captions were recorded.");

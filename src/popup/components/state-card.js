@@ -7,7 +7,12 @@ export function renderStateCard({ ui, copy, view, onAction }) {
         "dl",
         { class: "stats" },
         view.stats.map((s) =>
-          h("div", {}, h("dt", {}, s.label), h("dd", s.since ? { dataset: { since: s.since } } : {}, s.value)),
+          h(
+            "div",
+            {},
+            h("dt", {}, s.label),
+            h("dd", s.since ? { dataset: { since: s.since } } : {}, s.value),
+          ),
         ),
       )
     : null;
@@ -16,27 +21,49 @@ export function renderStateCard({ ui, copy, view, onAction }) {
     ui.primary &&
     h(
       "button",
-      { type: "button", class: "btn btn-primary", "data-id": "primary", onclick: () => onAction(ui.primary) },
+      {
+        type: "button",
+        class: "btn btn-primary",
+        "data-id": "primary",
+        onclick: () => onAction(ui.primary),
+      },
       PRIMARY_LABEL[ui.primary] ?? ui.primary,
     );
 
   return h(
     "section",
     { class: "state-card", dataset: { state: ui.state } },
-    h("p", { class: "pill", role: "status" }, h("span", { class: "pill-dot", "aria-hidden": "true" }), copy.pill),
-    ...ui.chips.map(() => h("p", { class: "chip" }, "This meeting is in another tab")),
+    h(
+      "p",
+      { class: "pill", role: "status" },
+      h("span", { class: "pill-dot", "aria-hidden": "true" }),
+      copy.pill,
+    ),
+    ...ui.chips.map(() =>
+      h("p", { class: "chip" }, "This meeting is in another tab"),
+    ),
     h("h2", { class: "heading", dir: "auto" }, copy.heading),
     copy.helper && h("p", { class: "muted" }, copy.helper),
     copy.tip && h("p", { class: "muted tip" }, copy.tip),
     copy.note && h("p", { class: "muted tip" }, copy.note),
     stats,
-    view.caption && h("p", { class: "last-caption", dir: "auto" }, view.caption),
+    view.caption &&
+      h("p", { class: "last-caption", dir: "auto" }, view.caption),
     h(
       "div",
       { class: "controls" },
       primary,
       ...view.secondary.map((s) =>
-        h("button", { type: "button", class: "btn", "data-id": s.id, onclick: () => onAction(s.id) }, s.label),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "btn",
+            "data-id": s.id,
+            onclick: () => onAction(s.id),
+          },
+          s.label,
+        ),
       ),
     ),
   );

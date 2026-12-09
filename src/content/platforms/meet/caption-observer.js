@@ -1,8 +1,20 @@
 import { SELECTORS } from "./selectors.js";
 import { createCaptionParser } from "./caption-parser.js";
-import { queryFirst, describeSelectors, createRateLimitedWarn } from "../dom-utils.js";
+import {
+  queryFirst,
+  describeSelectors,
+  createRateLimitedWarn,
+} from "../dom-utils.js";
 
-export function createCaptionObserver({ root = document, selectors = SELECTORS, settings, logger, onCaptions, onStatus, onHealth = () => {} }) {
+export function createCaptionObserver({
+  root = document,
+  selectors = SELECTORS,
+  settings,
+  logger,
+  onCaptions,
+  onStatus,
+  onHealth = () => {},
+}) {
   const parse = createCaptionParser({ selectors, logger });
   const warn = createRateLimitedWarn(logger);
   let container = null;
@@ -34,7 +46,11 @@ export function createCaptionObserver({ root = document, selectors = SELECTORS, 
     detach();
     container = el;
     mutationObserver = new MutationObserver(scheduleScan);
-    mutationObserver.observe(el, { childList: true, subtree: true, characterData: true });
+    mutationObserver.observe(el, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
     logger.debug("caption container attached");
     emitStatus(true);
     scan();
@@ -53,7 +69,13 @@ export function createCaptionObserver({ root = document, selectors = SELECTORS, 
     if (!container.isConnected) return poll();
     try {
       const { captions, blockCount, warnings } = parse(container);
-      emitHealth(blockCount > 0 && captions.length === 0 ? "failing" : warnings > 0 ? "degraded" : "ok");
+      emitHealth(
+        blockCount > 0 && captions.length === 0
+          ? "failing"
+          : warnings > 0
+            ? "degraded"
+            : "ok",
+      );
       onCaptions(captions);
     } catch (err) {
       warn("scan", "failed to read captions:", err);
@@ -73,7 +95,10 @@ export function createCaptionObserver({ root = document, selectors = SELECTORS, 
     }
     emitHealth("ok");
     emitStatus(false);
-    warn("container", `caption container not found, tried: ${describeSelectors(selectors.captionContainer)}`);
+    warn(
+      "container",
+      `caption container not found, tried: ${describeSelectors(selectors.captionContainer)}`,
+    );
   }
 
   return {
