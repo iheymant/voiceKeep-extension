@@ -25,6 +25,7 @@ import { createAutosaver } from "./transcript/autosaver.js";
 import { createFeatureRunner } from "../features/index.js";
 import { createHints } from "./hints.js";
 import { createAvatarCollector } from "./avatars.js";
+import { shortenMiddle } from "../shared/utils/text.js";
 
 const OBSERVE_EVERY_MS = 1000;
 const COUNTER_PUBLISH_EVERY_MS = 1000;
