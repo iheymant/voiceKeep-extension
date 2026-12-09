@@ -86,7 +86,7 @@ export const STATE_COPY = {
   [S.MEETING_ENDED]: ({ title }) => ({
     pill: "Meeting ended",
     heading: title || "Meeting ended",
-    helper: "Saved on this device.",
+    helper: "Saved on this device. Find it later under Saved meetings.",
   }),
 
   [S.NEEDS_RELOAD]: () => ({

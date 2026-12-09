@@ -5,5 +5,5 @@ export default ({ snapshot, summary }) => ({
       value: String(snapshot ? snapshot.counters.entries : summary.entryCount),
     },
   ],
-  secondary: [{ id: "dismiss", label: "Dismiss" }],
+  secondary: [{ id: "dismiss", label: "Not now" }],
 });
