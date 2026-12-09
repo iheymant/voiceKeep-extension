@@ -14,8 +14,12 @@ const handlers = {
     const text = turns()
       .filter((t) => !t.hidden)
       .map((t) => {
-        const lines = [...t.querySelectorAll("[data-entry]")].filter((e) => !e.hidden).map((e) => e.dataset.text);
-        const time = document.body.classList.contains("no-times") ? "" : ` [${t.dataset.time}]`;
+        const lines = [...t.querySelectorAll("[data-entry]")]
+          .filter((e) => !e.hidden)
+          .map((e) => e.dataset.text);
+        const time = document.body.classList.contains("no-times")
+          ? ""
+          : ` [${t.dataset.time}]`;
         return `${t.dataset.speaker}${time}\n${lines.join("\n")}`;
       })
       .join("\n\n");
@@ -32,6 +36,9 @@ const handlers = {
       setStatus("Selected. Press Ctrl/Cmd+C to copy");
     }
   },
+  install() {
+    window.open("https://0xhemant.com/builds/voicekeep/", "_blank", "noopener");
+  },
 };
 
 function setStatus(message) {
@@ -45,7 +52,11 @@ function highlight(el, q) {
   if (!q) return void el.append(text);
   const lower = text.toLowerCase();
   let from = 0;
-  for (let at = lower.indexOf(q, from); at !== -1; at = lower.indexOf(q, from)) {
+  for (
+    let at = lower.indexOf(q, from);
+    at !== -1;
+    at = lower.indexOf(q, from)
+  ) {
     el.append(text.slice(from, at));
     const mark = document.createElement("mark");
     mark.textContent = text.slice(at, at + q.length);
@@ -62,7 +73,8 @@ function applyFilters() {
     const fromSpeaker = !speaker || turn.dataset.speaker === speaker;
     let any = false;
     for (const entry of turn.querySelectorAll("[data-entry]")) {
-      const match = fromSpeaker && (!q || entry.dataset.text.toLowerCase().includes(q));
+      const match =
+        fromSpeaker && (!q || entry.dataset.text.toLowerCase().includes(q));
       entry.hidden = !match;
       if (match) {
         any = true;
@@ -75,18 +87,30 @@ function applyFilters() {
   const filtering = Boolean(q || speaker);
   gaps().forEach((g) => (g.hidden = filtering));
   $("vk-nomatch").hidden = shown > 0 || entries().length === 0;
-  $("vk-count").textContent = filtering ? `${shown} of ${entries().length} entries` : `${entries().length} entries`;
-  document.querySelectorAll(".speaker-chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.speaker === speaker)));
+  const total = entries().length;
+  const noun = (n) => (n === 1 ? "message" : "messages");
+  $("vk-count").textContent = filtering
+    ? `${shown} of ${total} ${noun(total)}`
+    : `${total} ${noun(total)}`;
+  document
+    .querySelectorAll(".speaker-chip")
+    .forEach((c) =>
+      c.setAttribute("aria-pressed", String(c.dataset.speaker === speaker)),
+    );
 }
 
 document.querySelectorAll("[data-action]").forEach((button) => {
-  button.addEventListener("click", () => handlers[button.dataset.action]?.(button));
+  button.addEventListener("click", () =>
+    handlers[button.dataset.action]?.(button),
+  );
 });
 $("vk-search").addEventListener("input", (e) => {
   query = e.target.value;
   applyFilters();
 });
-$("vk-times")?.addEventListener("change", (e) => document.body.classList.toggle("no-times", !e.target.checked));
+$("vk-times")?.addEventListener("change", (e) =>
+  document.body.classList.toggle("no-times", !e.target.checked),
+);
 document.querySelectorAll(".speaker-chip").forEach((chip) =>
   chip.addEventListener("click", () => {
     speaker = speaker === chip.dataset.speaker ? null : chip.dataset.speaker;
@@ -100,8 +124,20 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+const fileBase = document.querySelector('meta[name="vk-file"]')?.content;
+const pageTitle = document.title;
+addEventListener("beforeprint", () => {
+  if (fileBase) document.title = fileBase;
+});
+addEventListener("afterprint", () => {
+  document.title = pageTitle;
+});
+
 const panel = $("vk-transcript");
-panel.addEventListener("scroll", () => ($("vk-top").hidden = panel.scrollTop < 300));
+panel.addEventListener(
+  "scroll",
+  () => ($("vk-top").hidden = panel.scrollTop < 300),
+);
 $("vk-top").addEventListener("click", () => panel.scrollTo({ top: 0 }));
 
 applyFilters();

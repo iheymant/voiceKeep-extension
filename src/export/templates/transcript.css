@@ -429,13 +429,35 @@ h1 {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
 }
-.made-with {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
+.credit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: 2px var(--space-3) 2px 2px;
+  border: var(--border);
+  border-radius: 999px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
+  text-decoration: none;
 }
-.made-with a {
+.credit-pill:hover {
   color: var(--color-text);
+  border-color: var(--color-accent);
+}
+.credit-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: var(--weight-bold);
+}
+.credit-mark {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 @media (max-width: 520px) {

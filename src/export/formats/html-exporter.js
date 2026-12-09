@@ -1,5 +1,9 @@
 import { escapeHtml } from "../../shared/utils/text.js";
-import { formatClock, formatDateTime, formatDuration } from "../../shared/utils/time.js";
+import {
+  formatClock,
+  formatDateTime,
+  formatDuration,
+} from "../../shared/utils/time.js";
 import { loadText as defaultLoadText } from "../../shared/utils/assets.js";
 import { renderTemplate } from "../render-template.js";
 
@@ -8,11 +12,15 @@ const TEMPLATE_DIR = "src/export/templates/";
 export const DOC_ACTIONS = [
   { id: "print", label: "Print / Save as PDF", primary: true },
   { id: "copy", label: "Copy transcript" },
+  { id: "install", label: "Get your own free transcripts", primary: true },
 ];
 
 const renderActions = (actions) =>
   actions
-    .map((a) => `<button type="button" data-action="${escapeHtml(a.id)}"${a.primary ? ' class="primary"' : ""}>${escapeHtml(a.label)}</button>`)
+    .map(
+      (a) =>
+        `<button type="button" data-action="${escapeHtml(a.id)}"${a.primary ? ' class="primary"' : ""}>${escapeHtml(a.label)}</button>`,
+    )
     .join("\n    ");
 
 const hueOf = (name) => {
@@ -41,10 +49,15 @@ function renderFacts(model) {
     ["Date", formatDateTime(header.startedAt)],
     ["Duration", formatDuration(header.durationMs)],
     ["Participants", String(header.participants.length)],
-    ["Entries", String(model.transcript.entries.length)],
+    ["Messages", String(model.transcript.entries.length)],
     ...model.meta.map((r) => [r.label, r.value]),
   ];
-  return rows.map(([k, v]) => `<dl class="fact"><dt>${escapeHtml(k)}</dt><dd dir="auto">${escapeHtml(v)}</dd></dl>`).join("\n    ");
+  return rows
+    .map(
+      ([k, v]) =>
+        `<dl class="fact"><dt>${escapeHtml(k)}</dt><dd dir="auto">${escapeHtml(v)}</dd></dl>`,
+    )
+    .join("\n    ");
 }
 
 function renderSpeakers(model) {
@@ -65,12 +78,16 @@ function renderSpeakers(model) {
 
 function renderSections(model) {
   return model.sections
-    .map((s) => `<section class="extra" id="${escapeHtml(s.id)}"><h2>${escapeHtml(s.title)}</h2><p dir="auto">${escapeHtml(s.text)}</p></section>`)
+    .map(
+      (s) =>
+        `<section class="extra" id="${escapeHtml(s.id)}"><h2>${escapeHtml(s.title)}</h2><p dir="auto">${escapeHtml(s.text)}</p></section>`,
+    )
     .join("\n  ");
 }
 
 function renderBody(model) {
-  if (!model.items.length) return '<p class="empty">No captions were recorded.</p>';
+  if (!model.items.length)
+    return '<p class="empty">No captions were recorded.</p>';
   return model.items
     .map((item) => {
       if (item.kind === "gap") {
@@ -79,9 +96,14 @@ function renderBody(model) {
       }
       const { turn } = item;
       const clock = formatClock(turn.startTime);
-      const time = !model.options.showTimestamps ? "" : `<time class="turn-time" datetime="${new Date(turn.startTime).toISOString()}">${escapeHtml(clock)}</time>`;
+      const time = !model.options.showTimestamps
+        ? ""
+        : `<time class="turn-time" datetime="${new Date(turn.startTime).toISOString()}">${escapeHtml(clock)}</time>`;
       const paragraphs = turn.entries
-        .map((e) => `<p class="entry" dir="auto" data-entry data-text="${escapeHtml(e.text)}">${escapeHtml(e.text)}</p>`)
+        .map(
+          (e) =>
+            `<p class="entry" dir="auto" data-entry data-text="${escapeHtml(e.text)}">${escapeHtml(e.text)}</p>`,
+        )
         .join("\n      ");
       return `<article class="turn" data-turn data-speaker="${escapeHtml(turn.speaker)}" data-time="${escapeHtml(clock)}">
     ${renderAvatar(turn.speaker, model.avatars[turn.speaker])}
@@ -97,12 +119,16 @@ function renderBody(model) {
 function accentOverride(hex) {
   if (!/^#[0-9a-fA-F]{6}$/.test(hex ?? "")) return "";
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const text = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#111111" : "#ffffff";
+  const text =
+    (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#111111" : "#ffffff";
   return `:root, :root:not([data-theme]) { --color-accent: ${hex}; --color-accent-text: ${text}; }`;
 }
 
 function bodyClasses(options) {
-  const classes = [options.scrollTranscript ? "scroll" : "", options.showTimestamps ? "" : "no-times"].filter(Boolean);
+  const classes = [
+    options.scrollTranscript ? "scroll" : "",
+    options.showTimestamps ? "" : "no-times",
+  ].filter(Boolean);
   return classes.length ? ` class="${classes.join(" ")}"` : "";
 }
 
@@ -115,7 +141,7 @@ export const htmlExporter = {
   fileExtension: "html",
   mimeType: "text/html",
 
-  async export(model, { loadText = defaultLoadText } = {}) {
+  async export(model, { loadText = defaultLoadText, fileBase = "" } = {}) {
     const [template, tokens, css, script] = await Promise.all([
       loadText(`${TEMPLATE_DIR}transcript.html`),
       loadText("src/styles/tokens.css"),
@@ -129,11 +155,18 @@ export const htmlExporter = {
       docTitle: header.documentTitle || header.title,
       style: `${tokens}\n${css}\n${accentOverride(options.accentColor)}`,
       bodyAttrs: bodyClasses(options),
-      timesToggle: options.showTimestamps ? '<label class="toggle"><input id="vk-times" type="checkbox" checked> Timestamps</label>' : "",
+      timesToggle: options.showTimestamps
+        ? '<label class="toggle"><input id="vk-times" type="checkbox" checked> Timestamps</label>'
+        : "",
       brand,
       brandMark: [...(brand || "V")][0].toUpperCase(),
-      subtitle: header.subtitle ? `<p class="subtitle" dir="auto">${escapeHtml(header.subtitle)}</p>` : "",
-      statusNote: header.status && header.status !== "complete" ? `<p class="status-note">Recording status: ${escapeHtml(header.status)}</p>` : "",
+      subtitle: header.subtitle
+        ? `<p class="subtitle" dir="auto">${escapeHtml(header.subtitle)}</p>`
+        : "",
+      statusNote:
+        header.status && header.status !== "complete"
+          ? `<p class="status-note">Recording status: ${escapeHtml(header.status)}</p>`
+          : "",
       actions: renderActions(model.docActions),
       facts: renderFacts(model),
       speakers: renderSpeakers(model),
@@ -141,6 +174,7 @@ export const htmlExporter = {
       body: renderBody(model),
       footer: model.footer,
       script,
+      fileBase,
     });
   },
 };

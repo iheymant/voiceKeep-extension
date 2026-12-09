@@ -1,6 +1,10 @@
 import { buildExportModel } from "../core/export-model.js";
 import { getPlatform } from "../shared/platforms.js";
-import { formatClock, formatDate, formatDuration } from "../shared/utils/time.js";
+import {
+  formatClock,
+  formatDate,
+  formatDuration,
+} from "../shared/utils/time.js";
 import { buildFilename } from "../shared/utils/filename.js";
 import { runExportHooks } from "../features/index.js";
 import { getExporter } from "./registry.js";
@@ -8,10 +12,15 @@ import { DOC_ACTIONS } from "./formats/html-exporter.js";
 
 export { listExporters, getExporter } from "./registry.js";
 
-export async function exportTranscript(formatId, transcript, { settings, logger = console, loadText } = {}) {
+export async function exportTranscript(
+  formatId,
+  transcript,
+  { settings, logger = console, loadText } = {},
+) {
   const exporter = getExporter(formatId);
   if (!exporter) throw new Error(`Unknown export format "${formatId}"`);
-  if (!exporter.enabled) throw new Error(`Export format "${exporter.label}" is not available yet`);
+  if (!exporter.enabled)
+    throw new Error(`Export format "${exporter.label}" is not available yet`);
 
   const platformLabel = getPlatform(transcript.platform).label;
   const tokens = {
@@ -20,7 +29,9 @@ export async function exportTranscript(formatId, transcript, { settings, logger 
     code: transcript.meetingId,
     date: formatDate(transcript.startedAt),
     time: formatClock(transcript.startedAt),
-    duration: formatDuration(Math.max(0, transcript.endedAt - transcript.startedAt)),
+    duration: formatDuration(
+      Math.max(0, transcript.endedAt - transcript.startedAt),
+    ),
     participants: String(transcript.participants.length),
     entries: String(transcript.entries.length),
     generated: formatDate(Date.now()),
@@ -33,17 +44,32 @@ export async function exportTranscript(formatId, transcript, { settings, logger 
   });
   runExportHooks(model, { transcript: model.transcript, settings, logger });
 
+  const filename = buildFilename(
+    model.transcript,
+    exporter.fileExtension,
+    settings.export.filenameTemplate,
+  );
+  const fileBase = filename.replace(/\.[^.]+$/, "");
+
   const output = await (exporter.contract === 1
     ? exporter.export(model.transcript, settings.export)
-    : exporter.export(model, { loadText }));
+    : exporter.export(model, { loadText, fileBase }));
 
   const mimeType = exporter.mimeType ?? "text/plain";
-  if (exporter.delivery === "clipboard") return { delivery: "clipboard", text: String(output), mimeType };
-  const blob = output instanceof Blob ? output : new Blob([output], { type: `${mimeType};charset=utf-8` });
+  if (exporter.delivery === "clipboard")
+    return { delivery: "clipboard", text: String(output), mimeType };
+  const blob =
+    output instanceof Blob
+      ? output
+      : new Blob([output], { type: `${mimeType};charset=utf-8` });
   return {
     delivery: exporter.delivery ?? "file",
     blob,
     mimeType,
-    filename: buildFilename(model.transcript, exporter.fileExtension, settings.export.filenameTemplate),
+    filename: buildFilename(
+      model.transcript,
+      exporter.fileExtension,
+      settings.export.filenameTemplate,
+    ),
   };
 }

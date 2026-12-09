@@ -6,7 +6,8 @@ export const STATE_COPY = {
   [S.NO_MEETING_TAB]: () => ({
     pill: "Not in a meeting",
     heading: "Open Google Meet to start capturing",
-    helper: "VoiceKeep reads the captions Meet already shows and keeps a transcript on this device. No audio or video is recorded.",
+    helper:
+      "VoiceKeep reads the captions Meet already shows and keeps a transcript on this device. No audio or video is recorded.",
   }),
 
   [S.MEET_TAB_ELSEWHERE]: ({ variant, code }) => ({
@@ -31,11 +32,16 @@ export const STATE_COPY = {
 
   [S.ON_MEET_IDLE]: ({ variant }) =>
     variant === "lobby"
-      ? { pill: "In the lobby", heading: "Ready to join?", helper: "Join the meeting. Capture starts when captions are on." }
+      ? {
+          pill: "In the lobby",
+          heading: "Ready to join?",
+          helper: "Join the meeting. Capture starts when captions are on.",
+        }
       : {
           pill: "On Google Meet",
           heading: "Join or start a meeting",
-          helper: "Capture starts when captions are on. Nothing is saved from the home page.",
+          helper:
+            "Capture starts when captions are on. Nothing is saved from the home page.",
         },
 
   [S.CAPTIONS_OFF]: ({ variant, entries, platform }) => {
@@ -45,9 +51,11 @@ export const STATE_COPY = {
       heading: "Turn on captions (CC) to start capturing",
       helper:
         variant === "hadEntries"
-          ? `${plural(entries, "entry is", "entries are")} saved. Turn captions back on to continue in the same transcript.`
+          ? `${plural(entries, "Message is", "Messages are")} saved. Turn captions back on to continue in the same transcript.`
           : "There is nothing to save until captions are on.",
-      tip: toggle ? `Tip: press ${toggle.key} in the meeting, or use the ${toggle.label} button at the bottom of the screen.` : null,
+      tip: toggle
+        ? `Tip: press ${toggle.key} in the meeting, or use the ${toggle.label} button at the bottom of the screen.`
+        : null,
     };
   },
 
@@ -72,7 +80,7 @@ export const STATE_COPY = {
   [S.CAPTURE_BROKEN]: ({ entries }) => ({
     pill: "Can't read captions",
     heading: "Captions look on, but VoiceKeep can't read them",
-    helper: `Meet may have changed its page. Your ${plural(entries, "entry", "entries")} so far ${entries === 1 ? "is" : "are"} safe.`,
+    helper: `Meet may have changed its page. Your ${plural(entries, "Message", "Messages")} so far ${entries === 1 ? "is" : "are"} safe.`,
   }),
 
   [S.MEETING_ENDED]: ({ title }) => ({
@@ -92,15 +100,21 @@ export const STATE_COPY = {
 
 export const FIRST_RUN = {
   title: "Welcome to VoiceKeep",
-  steps: ["Open a Meet call", "Turn on captions (CC)", "Download your transcript when it ends"],
-  privacy: "Everything stays on this device. VoiceKeep also captures what others say, so let people know you're taking notes.",
+  steps: [
+    "Open a Meet call",
+    "Turn on captions (CC)",
+    "Download your transcript when it ends",
+  ],
+  privacy:
+    "Everything stays on this device. VoiceKeep also captures what others say, so let people know you're taking notes.",
   reload: "Already have Meet open? Reload that tab once.",
 };
 
 export const BANNERS = {
   "save-retrying": "Saving is taking longer than usual. Retrying…",
   "save-failing": "Can't save to this device. Download now so nothing is lost.",
-  "storage-full": "Browser storage is full. Delete old meetings or download this one.",
+  "storage-full":
+    "Browser storage is full. Delete old meetings or download this one.",
   wiped: "Saved data was deleted. New captions are saved as a new transcript.",
 };
 
@@ -109,10 +123,12 @@ export const TOASTS = {
   timeout: "That took too long. Try again.",
   actionFailed: (verb, reason) => `Couldn't ${verb} capture: ${reason}.`,
   cleared: "Transcript cleared.",
-  exportFailed: (format, reason) => `Couldn't create the ${format} file: ${reason}.`,
+  exportFailed: (format, reason) =>
+    `Couldn't create the ${format} file: ${reason}.`,
   copied: "Copied to clipboard.",
   clipboardBlocked: "Couldn't copy. Download the file instead.",
-  unknownState: "VoiceKeep isn't sure what Meet is doing. Your saved meetings are safe.",
+  unknownState:
+    "VoiceKeep isn't sure what Meet is doing. Your saved meetings are safe.",
 };
 
 export const LIST = {
@@ -123,7 +139,8 @@ export const LIST = {
 };
 
 export const TOOLTIPS = {
-  [S.CAPTURING]: ({ entries }) => `VoiceKeep - capturing, ${plural(entries, "entry", "entries")}`,
+  [S.CAPTURING]: ({ entries }) =>
+    `VoiceKeep - capturing, ${plural(entries, "Message", "Messages")}`,
   [S.PAUSED]: () => "VoiceKeep - paused",
   [S.READY]: () => "VoiceKeep - ready to capture",
   [S.CAPTIONS_OFF]: () => "VoiceKeep - captions are off",
@@ -133,4 +150,5 @@ export const TOOLTIPS = {
   default: () => "VoiceKeep",
 };
 
-export const tooltipFor = (state, ctx) => (TOOLTIPS[state] ?? TOOLTIPS.default)(ctx ?? {});
+export const tooltipFor = (state, ctx) =>
+  (TOOLTIPS[state] ?? TOOLTIPS.default)(ctx ?? {});
