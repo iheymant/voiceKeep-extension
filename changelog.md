@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.11 - 2026-12-09
+
+### Fixed
+
+- Fixed Meeting Saving/Pausing/LastCaption and other functionality issue due to file import issue.
+- Improved UI wording for Dismiss button to "Done".
+
 ## 0.2.1 - 2026-12-08
 
 ### New
