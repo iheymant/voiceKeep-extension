@@ -31,9 +31,10 @@ const hueOf = (name) => {
 const initialsOf = (name) => {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
-  const first = [...parts[0]][0];
-  const last = parts.length > 1 ? [...parts[parts.length - 1]][0] : "";
-  return (first + last).toUpperCase();
+  const chars = [...parts[0]];
+  const first = chars[0];
+  const second = parts.length > 1 ? [...parts[parts.length - 1]][0] : chars[1] ?? "";
+  return (first + second).toUpperCase();
 };
 
 // Pictures were checked in buildExportModel; the alt is empty because the name is always next to it.
