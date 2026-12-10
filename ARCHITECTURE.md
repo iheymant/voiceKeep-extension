@@ -4,7 +4,8 @@ VoiceKeep has no framework and no build step. What is in the folder is what Chro
 
 ## Note
 
-currently extra docs which are meant to be shown to public are temporarily hidden.
+- currently extra docs which are meant to be shown to public are temporarily hidden.
+- After 2026-10-12 docs and tests are publicly accessible.
 
 ## Layers
 
