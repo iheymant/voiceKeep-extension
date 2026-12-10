@@ -1,0 +1,13 @@
+{
+  "vk:schema": 2,
+  "vk:settings": { "capture": { "stabilityDelayMs": 1500 } },
+  "vk:index": [
+    { "id": "t1", "platform": "meet", "meetingId": "abc-defg-hij", "title": "Google Meet • abc-defg-hij", "startedAt": 1000, "endedAt": 9000, "entryCount": 1, "participantCount": 1 }
+  ],
+  "vk:meeting:t1": {
+    "version": 1, "id": "t1", "platform": "meet", "meetingId": "abc-defg-hij", "title": "Google Meet • abc-defg-hij",
+    "startedAt": 1000, "endedAt": 9000, "participants": ["Ann"],
+    "entries": [{ "id": "e1", "speaker": "Ann", "text": "Hello", "startTime": 1000, "updatedTime": 2000 }],
+    "meta": { "wordCount": 1 }
+  }
+}

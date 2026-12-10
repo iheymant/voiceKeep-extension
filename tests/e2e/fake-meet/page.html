@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><body>
+<!-- A stand-in for Meet, not a copy of it. Its DOM matches the selectors patched in by harness.mjs.
+     window.fake is the control API the scenarios drive. -->
+<div id="toolbar"></div>
+<div id="stage"></div>
+<script>
+  const toolbar = document.getElementById("toolbar");
+  const stage = document.getElementById("stage");
+  // Elements are added and removed, never just hidden: the extension's selectors match hidden nodes too.
+  const mount = (parent, id, html) => {
+    if (!document.getElementById(id)) parent.insertAdjacentHTML("beforeend", html);
+  };
+  const unmount = (id) => document.getElementById(id)?.remove();
+  let region = null;
+  window.fake = {
+    page(kind) {
+      unmount("join"); unmount("leave"); unmount("over");
+      if (kind === "lobby") mount(toolbar, "join", '<button id="join" data-test="join">Join now</button>');
+      if (kind === "in-call") mount(toolbar, "leave", '<button id="leave" data-test="leave">Leave call</button>');
+      if (kind === "ended") mount(toolbar, "over", '<div id="over" data-test="ended">You left the meeting</div>');
+      if (kind !== "in-call") this.captions(false);
+    },
+    captions(on) {
+      unmount("cc"); unmount("region");
+      region = null;
+      if (!on) return;
+      mount(toolbar, "cc", '<button id="cc" aria-label="Turn off captions">cc</button>');
+      mount(stage, "region", '<div id="region" aria-label="Captions"></div>');
+      region = document.getElementById("region");
+    },
+    // avatar: a same-origin canvas picture, so the capture is not blocked as cross-origin
+    block(id, speaker, text, avatar = true) {
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement("div");
+        el.id = id;
+        el.innerHTML = '<div class="s"></div><div class="t"></div>';
+        if (avatar) {
+          const c = document.createElement("canvas");
+          c.width = c.height = 48;
+          const g = c.getContext("2d");
+          g.fillStyle = "#c97a3c";
+          g.fillRect(0, 0, 48, 48);
+          const img = document.createElement("img");
+          img.src = c.toDataURL("image/png");
+          img.width = img.height = 48;
+          el.appendChild(img);
+        }
+        region.appendChild(el);
+      }
+      el.children[0].textContent = speaker;
+      el.children[1].textContent = text;
+    },
+    remove(id) { document.getElementById(id)?.remove(); },
+    // a block the parser cannot read: text but no speaker/text children
+    broken(text) {
+      const el = document.createElement("div");
+      el.id = "broken";
+      el.textContent = text;
+      region.appendChild(el);
+    },
+    clearBroken() { document.getElementById("broken")?.remove(); },
+  };
+  window.fake.page("in-call");
+  window.fake.captions(true);
+</script>
+</body></html>
