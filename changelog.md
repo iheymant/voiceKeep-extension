@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.14] - 2026-12-10
+
+- Added docs and tests for public accessibility.
+
 ## [0.2.13] - 2026-12-09
 
 - Remove Beta tag from UI.
