@@ -2,7 +2,7 @@
 
 There are two levels: settings (no code) and the template files (a little HTML/CSS).
 
-## 1. Settings, no code
+## Settings
 
 Settings > Export. Text fields accept tokens in `{curly braces}`:
 
@@ -29,10 +29,9 @@ An unknown token becomes empty text, so a typo never shows `{nmae}` in the docum
 | Show profile pictures | on |
 | Scrollable transcript | on. Print and Save as PDF always expand it into normal pages. |
 
-The site at https://0xhemant.com/builds/voicekeep/ uses `#0071e3` as its theme color. If you want the document to match it,
-set the accent color to that value.
+The site at https://0xhemant.com/builds/voicekeep/ uses `#0071e3` as its theme color. To match it, set the accent color to that value.
 
-## 2. Template files
+## Template files
 
 All in `src/export/`:
 
@@ -45,10 +44,10 @@ All in `src/export/`:
 
 Common edits:
 
-- **Add or remove a fact card:** `renderFacts` in `html-exporter.js`. Features can also add one with `model.addMetaRow(label, value)` in their `onExport` hook (this is how Words appears).
-- **Add a block of text above the transcript** (a summary, say): call `model.addSection({ id, title, text })` from a feature.
-- **Add a button to the top bar:** `model.addDocAction({ id, label })` in a feature, and a handler with the same id in `transcript-actions.js` (`handlers`).
-- **Change the avatar colors:** the six `.hue-N` rules in `transcript.css`.
+- Add or remove a fact card: `renderFacts` in `html-exporter.js`. Features can also add one with `model.addMetaRow(label, value)` in their `onExport` hook (this is how Words appears).
+- Add a block of text above the transcript (a summary, say): call `model.addSection({ id, title, text })` from a feature.
+- Add a button to the top bar: `model.addDocAction({ id, label })` in a feature, and a handler with the same id in `transcript-actions.js` (`handlers`).
+- Change the avatar colors: the six `.hue-N` rules in `transcript.css`.
 
 Template files are read when you export, so there is no build step. Reload the extension and download again.
 

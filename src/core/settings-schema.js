@@ -260,6 +260,11 @@ export const BASE_SCHEMA = [
     { since: "0.2.0" },
   ),
 
+  // The list of languages is filled in by features/settings.js from src/locales/.
+  def("appearance.language", "enum", "auto", "Language", {
+    validate: { options: ["auto"] },
+    help: "Automatic follows your browser's language.",
+  }),
   def("appearance.theme", "enum", "system", "Theme", {
     validate: { options: ["system", "light", "dark"] },
   }),

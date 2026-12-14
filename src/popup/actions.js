@@ -10,10 +10,10 @@ import { exportTranscript } from "../export/export-manager.js";
 import { triggerDownload } from "../shared/utils/download.js";
 import { getPlatform } from "../shared/platforms.js";
 import { uuid } from "../shared/utils/ids.js";
-import { TOASTS } from "../core/copy.js";
+import { t } from "../shared/i18n.js";
 
 const reasonFor = (error) =>
-  error.code === ERR.TIMEOUT ? TOASTS.timeout : TOASTS.unreachable;
+  error.code === ERR.TIMEOUT ? t("toast.timeout") : t("toast.unreachable");
 
 export async function sessionCommand(
   tabId,
@@ -30,7 +30,10 @@ export async function sessionCommand(
     response.error.code === ERR.NO_RECEIVER ||
     response.error.code === ERR.TIMEOUT
       ? reasonFor(response.error)
-      : TOASTS.actionFailed(verb, response.error.message);
+      : t("toast.actionFailed", {
+          verb: t(`verb.${verb}`),
+          reason: response.error.message,
+        });
   return { ok: false, message };
 }
 
@@ -42,7 +45,7 @@ export async function switchToTab(entry) {
     window.close();
     return { ok: true };
   } catch {
-    return { ok: false, message: TOASTS.unreachable };
+    return { ok: false, message: t("toast.unreachable") };
   }
 }
 
@@ -58,16 +61,16 @@ export async function reloadTab(tabId) {
     window.close();
     return { ok: true };
   } catch {
-    return { ok: false, message: TOASTS.unreachable };
+    return { ok: false, message: t("toast.unreachable") };
   }
 }
 
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
-    return { ok: true, message: TOASTS.copied };
+    return { ok: true, message: t("toast.copied") };
   } catch {
-    return { ok: false, message: TOASTS.clipboardBlocked };
+    return { ok: false, message: t("toast.clipboardBlocked") };
   }
 }
 
@@ -85,8 +88,7 @@ export async function copyDiagnostics(tabId) {
 export async function exportMeeting(id, format, settings, logger = console) {
   try {
     const transcript = await getMeeting(id);
-    if (!transcript)
-      return { ok: false, message: "That meeting is no longer saved." };
+    if (!transcript) return { ok: false, message: t("toast.meetingGone") };
     const out = await exportTranscript(format, transcript, {
       settings,
       logger,
@@ -102,7 +104,13 @@ export async function exportMeeting(id, format, settings, logger = console) {
     return { ok: true };
   } catch (err) {
     logger.error("export failed:", err);
-    return { ok: false, message: TOASTS.exportFailed(format, err.message) };
+    return {
+      ok: false,
+      message: t("toast.exportFailed", {
+        format,
+        reason: err.message,
+      }),
+    };
   }
 }
 
@@ -111,7 +119,10 @@ export async function removeMeeting(id) {
     await deleteMeeting(id);
     return { ok: true };
   } catch (err) {
-    return { ok: false, message: `Couldn't delete: ${err.message}.` };
+    return {
+      ok: false,
+      message: t("toast.deleteFailed", { reason: err.message }),
+    };
   }
 }
 

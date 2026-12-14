@@ -1,22 +1,23 @@
 import { enabledFeatures } from "../../features/index.js";
+import { t } from "../../shared/i18n.js";
 import { formatElapsed } from "../../shared/utils/time.js";
 
 export const meetingRow = (snap) => ({
-  label: "Meeting",
+  label: t("stat.meeting"),
   value: snap.meetingCode ?? "-",
 });
 export const entriesRow = (snap) => ({
-  label: "Messages",
+  label: t("stat.messages"),
   value: String(snap.counters.entries),
 });
 export const speakersRow = (snap) => ({
-  label: "Speakers",
+  label: t("stat.speakers"),
   value: String(snap.counters.speakers),
 });
 
 // Elapsed ticks in the popup (popup.js reads data-since); the worker never has to publish per second.
 export const elapsedRow = (snap) => ({
-  label: "Elapsed",
+  label: t("stat.elapsed"),
   value: snap.startedAt
     ? formatElapsed(Date.now() - snap.startedAt)
     : "00:00:00",

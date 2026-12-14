@@ -3,6 +3,8 @@
 Features are optional behaviour that plugs in without editing core files. `features/word-count/` is the working example;
 `features/_template/` is a blank copy.
 
+## Steps
+
 1. Copy `_template` to `features/<id>/` and fill in the descriptor:
 
 ```js
@@ -23,11 +25,17 @@ export const myFeature = {
 
 The on/off switch and any settings show up on the options page by themselves.
 
-Hooks: `onMeetingStart`, `onEntry`, `onTranscriptUpdate`, `onMeetingEnd` (content), `onExport(model, ctx)` (export: add
+## Hooks
+
+`onMeetingStart`, `onEntry`, `onTranscriptUpdate`, `onMeetingEnd` (content), `onExport(model, ctx)` (export: add
 meta rows, sections or document actions with `model.addMetaRow`, `addSection`, `addDocAction`).
 
-Failure handling: a hook that throws is logged and skipped. After three failures in one page session the feature is
+## Failures
+
+A hook that throws is logged and skipped. After three failures in one page session the feature is
 switched off until reload. A feature can never stop capture or an export.
+
+## Service worker code
 
 Code that needs the service worker (network access, for example) registers handlers in `features/worker-registry.js`
 as `"<id>/<action>": async (payload, sender) => data`. They are imported statically because workers cannot import

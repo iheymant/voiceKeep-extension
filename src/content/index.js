@@ -8,6 +8,7 @@ import {
 import { getSettings, onSettingsChanged } from "../shared/settings.js";
 import { CONTENT_SCHEMA } from "../features/settings.js";
 import { createLogger, initLogger } from "../shared/logger.js";
+import { setLanguage } from "../shared/i18n.js";
 import { isContextInvalidated } from "../shared/storage.js";
 import { detectAdapter } from "./platforms/registry.js";
 import { createSession } from "./session.js";
@@ -27,6 +28,7 @@ async function main() {
 
   const version = chrome.runtime.getManifest().version;
   let settings = await getSettings(CONTENT_SCHEMA);
+  setLanguage(settings.appearance.language);
   let session = null;
   let orphaned = false;
 
@@ -108,6 +110,7 @@ async function main() {
 
   onSettingsChanged((next) => {
     settings = next;
+    setLanguage(next.appearance.language);
     session?.applySettings(next);
   }, CONTENT_SCHEMA);
 

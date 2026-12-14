@@ -1,6 +1,7 @@
 import { BADGE, ATTENTION_RANK } from "../core/states.js";
 import { tabState } from "../core/ui-state.js";
 import { tooltipFor } from "../core/copy.js";
+import { t, setLanguage } from "../shared/i18n.js";
 
 const TONE_COLOR = {
   accent: "#3b5b7a",
@@ -24,16 +25,23 @@ function paint(target, state, snapshot) {
   chrome.action
     .setTitle({
       ...where,
-      title: tooltipFor(state, { entries: snapshot?.counters.entries ?? 0 }),
+      title: tooltipFor(state, { entries: snapshot?.counters.entries ?? 0 }, t),
     })
     .catch(quiet);
 }
 
 export function createBadge({ getSettings }) {
   const painted = new Map();
+  let lastLanguage = null;
 
   return {
     async update(entries) {
+      const settings = await getSettings();
+      const language = setLanguage(settings.appearance.language);
+      if (language !== lastLanguage) {
+        lastLanguage = language;
+        painted.clear(); // repaint every tab so the hover text switches language
+      }
       const now = Date.now();
       const seen = new Set();
       let worst = null;
@@ -56,7 +64,7 @@ export function createBadge({ getSettings }) {
           chrome.action.setBadgeText({ tabId, text: "" }).catch(quiet);
         }
       }
-      const { ui } = await getSettings();
+      const { ui } = settings;
       if (ui.globalBadge && worst) paint(null, worst.state, worst.snapshot);
       else paint(null, null, null);
     },

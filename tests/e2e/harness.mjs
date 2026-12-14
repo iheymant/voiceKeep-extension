@@ -1,5 +1,3 @@
-// Shared setup for the browser scenarios. Copies the extension to a temp folder and patches
-// ONLY the page-state selectors there, so the real selectors.js is never changed by tests.
 import { chromium } from "playwright";
 import path from "node:path";
 import fs from "node:fs";
@@ -20,7 +18,7 @@ const TEST_SELECTORS = {
 
 function stageExtension() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vk-ext-"));
-  for (const name of ["manifest.json", "src", "assets"]) fs.cpSync(path.join(root, name), path.join(dir, name), { recursive: true });
+  for (const name of ["manifest.json", "_locales", "src", "assets"]) fs.cpSync(path.join(root, name), path.join(dir, name), { recursive: true });
   const file = path.join(dir, "src/content/platforms/meet/selectors.js");
   let code = fs.readFileSync(file, "utf8");
   for (const [group, list] of Object.entries(TEST_SELECTORS)) {

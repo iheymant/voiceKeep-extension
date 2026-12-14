@@ -1,4 +1,5 @@
 import { h } from "../shared/utils/dom.js";
+import { t, currentMeta } from "../shared/i18n.js";
 import * as storage from "../shared/storage.js";
 import { meetingKey } from "../shared/constants.js";
 import {
@@ -8,10 +9,17 @@ import {
 import { triggerDownload } from "../shared/utils/download.js";
 
 const QUOTA = 10 * 1024 * 1024;
-const mb = (bytes) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const mb = (bytes) => {
+  const locale = currentMeta().locale;
+  const number = (n, digits) =>
+    new Intl.NumberFormat(locale, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(n);
+  return bytes < 1024 * 1024
+    ? `${number(Math.max(1, Math.round(bytes / 1024)), 0)} KB`
+    : `${number(bytes / 1024 / 1024, 1)} MB`;
+};
 
 export async function renderDataPanel({ onChanged }) {
   const [usage, index] = await Promise.all([
@@ -35,21 +43,17 @@ export async function renderDataPanel({ onChanged }) {
           onclick: exportAll,
           disabled: index.length === 0,
         },
-        "Download all meetings (JSON)",
+        t("data.download"),
       ),
       confirming
         ? h(
             "span",
             { class: "row" },
-            h(
-              "span",
-              {},
-              `Delete ${index.length} saved meeting${index.length === 1 ? "" : "s"}? This cannot be undone.`,
-            ),
+            h("span", {}, t("data.confirm", { count: index.length })),
             h(
               "button",
               { type: "button", class: "btn btn-danger", onclick: deleteAll },
-              "Delete everything",
+              t("data.deleteEverything"),
             ),
             h(
               "button",
@@ -61,7 +65,7 @@ export async function renderDataPanel({ onChanged }) {
                   drawActions();
                 },
               },
-              "Keep",
+              t("data.keep"),
             ),
           )
         : h(
@@ -75,7 +79,7 @@ export async function renderDataPanel({ onChanged }) {
                 drawActions();
               },
             },
-            "Delete all meetings",
+            t("data.deleteAll"),
           ),
     );
   }
@@ -89,9 +93,9 @@ export async function renderDataPanel({ onChanged }) {
         { type: "application/json" },
       );
       triggerDownload(blob, "VoiceKeep_all_meetings.json");
-      status.textContent = `Downloaded ${meetings.length} meetings.`;
+      status.textContent = t("data.downloaded", { count: meetings.length });
     } catch (err) {
-      status.textContent = `Couldn't export: ${err.message}.`;
+      status.textContent = t("data.couldntExport", { reason: err.message });
     }
   }
 
@@ -99,10 +103,10 @@ export async function renderDataPanel({ onChanged }) {
     try {
       await deleteAllMeetings();
       confirming = false;
-      status.textContent = "All saved meetings were deleted.";
+      status.textContent = t("data.allDeleted");
       onChanged();
     } catch (err) {
-      status.textContent = `Couldn't delete: ${err.message}.`;
+      status.textContent = t("data.couldntDelete", { reason: err.message });
     }
   }
 
@@ -110,15 +114,19 @@ export async function renderDataPanel({ onChanged }) {
   return h(
     "section",
     { class: "settings-group", "aria-labelledby": "g-data" },
-    h("h2", { id: "g-data" }, "Your data"),
+    h("h2", { id: "g-data" }, t("data.title")),
     h(
       "p",
       {},
-      `${index.length} saved meeting${index.length === 1 ? "" : "s"}, ${mb(used)} of about ${mb(quota)} used.`,
+      t("data.summary", {
+        count: index.length,
+        used: mb(used),
+        quota: mb(quota),
+      }),
     ),
     h(
       "div",
-      { class: "meter", role: "img", "aria-label": `${pct}% of storage used` },
+      { class: "meter", role: "img", "aria-label": t("data.meter", { pct }) },
       h("div", { class: "meter-fill", style: `width:${pct}%` }),
     ),
     actions,

@@ -1,5 +1,6 @@
 import { h } from "../../shared/utils/dom.js";
-import { BANNERS } from "../../core/copy.js";
+import { t } from "../../shared/i18n.js";
+import { bannerText } from "../../core/copy.js";
 
 export function renderBanners(banners, { onDismiss }) {
   return banners.map((b) =>
@@ -9,12 +10,12 @@ export function renderBanners(banners, { onDismiss }) {
         class: `banner banner-${b.tone}`,
         role: b.tone === "error" ? "alert" : "status",
       },
-      h("span", {}, BANNERS[b.id] ?? b.id),
+      h("span", {}, bannerText(b.id, t)),
       b.key &&
         h(
           "button",
           { type: "button", class: "link", onclick: () => onDismiss(b.key) },
-          "Dismiss",
+          t("banner.dismiss"),
         ),
     ),
   );

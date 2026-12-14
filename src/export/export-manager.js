@@ -1,4 +1,7 @@
 import { buildExportModel } from "../core/export-model.js";
+import { defaultsOf } from "../core/settings-core.js";
+import { BASE_SCHEMA } from "../core/settings-schema.js";
+import { t } from "../shared/i18n.js";
 import { getPlatform } from "../shared/platforms.js";
 import {
   formatClock,
@@ -11,6 +14,22 @@ import { getExporter } from "./registry.js";
 import { DOC_ACTIONS } from "./formats/html-exporter.js";
 
 export { listExporters, getExporter } from "./registry.js";
+
+const DEFAULTS = defaultsOf(BASE_SCHEMA).export;
+
+// While the title or footer is still the built-in default, show it in the user's language.
+// A text the user typed themselves is never touched.
+const localizedDefaults = (exportSettings) => ({
+  ...exportSettings,
+  headerTitleTemplate:
+    exportSettings.headerTitleTemplate === DEFAULTS.headerTitleTemplate
+      ? t("doc.titleDefault")
+      : exportSettings.headerTitleTemplate,
+  footerText:
+    exportSettings.footerText === DEFAULTS.footerText
+      ? t("doc.footerDefault")
+      : exportSettings.footerText,
+});
 
 export async function exportTranscript(
   formatId,
@@ -37,7 +56,12 @@ export async function exportTranscript(
     generated: formatDate(Date.now()),
   };
   const model = buildExportModel(transcript, {
-    ...settings.export,
+    ...localizedDefaults(settings.export),
+    gapLabels: {
+      paused: t("gap.paused"),
+      "captions-off": t("gap.captions-off"),
+      unreadable: t("gap.unreadable"),
+    },
     tokens,
     platformLabel,
     docActions: exporter.id === "html" ? DOC_ACTIONS : [],

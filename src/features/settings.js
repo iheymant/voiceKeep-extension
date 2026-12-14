@@ -1,4 +1,5 @@
-import { buildSchema } from "../core/settings-core.js";
+import { buildSchema, withEnumOptions } from "../core/settings-core.js";
+import { LANGUAGE_CODES } from "../locales/index.js";
 import { FEATURES } from "./index.js";
 
 export function featureSettingDefs(features = FEATURES) {
@@ -26,4 +27,9 @@ export function featureSettingDefs(features = FEATURES) {
   ]);
 }
 
-export const CONTENT_SCHEMA = buildSchema(featureSettingDefs());
+// The language list comes from src/locales/, so adding a language file adds it to the picker.
+export const CONTENT_SCHEMA = withEnumOptions(
+  buildSchema(featureSettingDefs()),
+  "appearance.language",
+  ["auto", ...LANGUAGE_CODES],
+);

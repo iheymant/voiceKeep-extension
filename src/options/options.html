@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>VoiceKeep settings</title>
+    <title data-i18n="options.title">VoiceKeep settings</title>
     <link rel="stylesheet" href="../styles/tokens.css" />
     <link rel="stylesheet" href="../styles/base.css" />
     <link rel="stylesheet" href="options.css" />
@@ -11,8 +11,8 @@
   <body>
     <main class="page">
       <header class="page-head">
-        <h1>VoiceKeep settings</h1>
-        <p class="muted">
+        <h1 data-i18n="options.title">VoiceKeep settings</h1>
+        <p class="muted" data-i18n="options.intro">
           Changes are saved as you make them. Anything you leave alone follows
           the defaults, so future updates can improve them.
         </p>
@@ -20,21 +20,37 @@
 
       <div class="toolbar">
         <label class="inline"
-          ><input id="show-advanced" type="checkbox" /> Show advanced
-          settings</label
+          ><input id="show-advanced" type="checkbox" />
+          <span data-i18n="options.showAdvanced"
+            >Show advanced settings</span
+          ></label
         >
         <span class="row">
-          <button id="export-settings" type="button" class="btn">
+          <button
+            id="export-settings"
+            type="button"
+            class="btn"
+            data-i18n="options.export"
+          >
             Export settings
           </button>
-          <label class="btn" for="import-settings">Import settings</label>
+          <label class="btn" for="import-settings" data-i18n="options.import"
+            >Import settings</label
+          >
           <input
             id="import-settings"
             type="file"
             accept="application/json"
             class="visually-hidden"
           />
-          <button id="reset-all" type="button" class="btn">Reset all</button>
+          <button
+            id="reset-all"
+            type="button"
+            class="btn"
+            data-i18n="options.resetAll"
+          >
+            Reset all
+          </button>
         </span>
       </div>
       <p id="message" class="muted" role="status" aria-live="polite"></p>

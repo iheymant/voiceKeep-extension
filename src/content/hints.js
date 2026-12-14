@@ -1,8 +1,11 @@
+import { t } from "../shared/i18n.js";
+
 const HOST_ID = "voicekeep-hint";
 
-const TEXT = {
-  "captions-off": "VoiceKeep: turn on captions (CC) to capture this meeting.",
-  stale: "VoiceKeep was updated. Reload this tab to keep capturing.",
+// Which text key each hint uses. The words are in src/locales/en.js.
+const TEXT_KEY = {
+  "captions-off": "hint.captionsOff",
+  stale: "hint.stale",
 };
 
 export function createHints({ storageKeyFor }) {
@@ -16,7 +19,7 @@ export function createHints({ storageKeyFor }) {
 
   function show(kind) {
     if (kind === "clear") return remove();
-    if (!TEXT[kind] || host) return;
+    if (!TEXT_KEY[kind] || host) return;
     try {
       if (sessionStorage.getItem(dismissedKey(kind))) return;
     } catch {
@@ -32,10 +35,11 @@ export function createHints({ storageKeyFor }) {
       "font:13px/1.4 system-ui,sans-serif;color:#1a1a1a;background:#fff;border:1px solid #888;border-radius:6px;" +
       "display:flex;gap:12px;align-items:center";
     const text = document.createElement("span");
-    text.textContent = TEXT[kind];
+    text.textContent = t(TEXT_KEY[kind]);
+    box.dir = document.documentElement.dir || "ltr";
     const close = document.createElement("button");
     close.type = "button";
-    close.textContent = "Dismiss";
+    close.textContent = t("hint.dismiss");
     close.style.cssText =
       "font:inherit;cursor:pointer;border:1px solid #888;border-radius:4px;background:#f6f6f4;padding:2px 8px";
     close.addEventListener("click", () => {

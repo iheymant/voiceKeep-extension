@@ -189,7 +189,7 @@ test("unknown events change nothing", () => {
   assert.deepEqual(r.effects, []);
 });
 
-// ---- properties over random event sequences --------------------------------------------------
+// properties over random event sequences 
 
 function rng(seed) {
   let x = seed;

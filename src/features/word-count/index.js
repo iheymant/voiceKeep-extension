@@ -1,4 +1,5 @@
 import { countWords } from "../../shared/utils/text.js";
+import { t } from "../../shared/i18n.js";
 
 export const wordCountFeature = {
   id: "word-count",
@@ -20,7 +21,7 @@ export const wordCountFeature = {
     },
     onExport(model, ctx) {
       const words = ctx.transcript.meta?.wordCount;
-      if (typeof words === "number") model.addMetaRow("Words", words);
+      if (typeof words === "number") model.addMetaRow(t("stat.words"), words);
     },
   },
 
@@ -28,7 +29,7 @@ export const wordCountFeature = {
     slots: {
       "live-stat": (snapshot) =>
         typeof snapshot.meta?.wordCount === "number"
-          ? { label: "Words", value: String(snapshot.meta.wordCount) }
+          ? { label: t("stat.words"), value: String(snapshot.meta.wordCount) }
           : null,
     },
   },

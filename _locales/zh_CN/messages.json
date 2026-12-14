@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "VoiceKeep - 将 Google Meet 字幕保存为转录文本"
+  },
+  "extDescription": {
+    "message": "将 Google Meet 字幕保存为带发言人姓名的整洁转录文本。可搜索、可下载，仅存储在您的设备上。"
+  }
+}

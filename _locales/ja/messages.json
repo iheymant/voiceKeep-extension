@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "VoiceKeep - Google Meet のキャプションを文字起こしとして保存"
+  },
+  "extDescription": {
+    "message": "Google Meet のキャプションを話者名付きの文字起こしとして保存。検索やダウンロードができ、データはお使いのデバイスにのみ保存されます。"
+  }
+}
