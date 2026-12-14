@@ -6,24 +6,24 @@ Save every word from your Google Meet calls as a clean transcript. Free, no acco
 
 I got tired of taking notes during calls and missing half of what was said. VoiceKeep reads the live captions Google Meet already shows on your screen, keeps them with speaker names and times, and gives you a document when the call ends. It doesn't record audio or video, and it never touches a server.
 
-[Get it](https://0xhemant.com/builds/voicekeep/) · [Install from source](#install-from-source) · [How it works](#how-it-works) · [Contributing](#development)
+[Get it](https://0xhemant.com/builds/voicekeep/) · [Install from source](#installation) · [How it works](#how-it-works) · [Contributing](#contributing)
 
 ---
 
-## What you get
+## Features
 
 ![The exported transcript](docs/images/promo/screenshots/screenshot-1-transcript.png)
 
-When the meeting ends you download one file. It has the title, date, duration, who was in the call, message and word counts, and the full conversation. It opens in any browser, works offline, and prints properly.
+When the meeting ends you download one file. It has the title, date, duration, who was in the call, message and word counts, and the full conversation. It opens in any browser, works offline and prints properly.
 
-- **Speaker names and timestamps** on every message.
-- **Revised captions handled.** Meet keeps correcting the newest words. VoiceKeep waits for them to settle and updates the message instead of saving duplicates.
-- **Gaps are marked.** Pauses, captions turned off, and rejoining a call show up in the transcript instead of being silently skipped.
-- **Rejoin within 5 minutes** and it continues the same transcript.
-- **Light and dark mode**, following your system.
-- **Customizable header and footer.** Title, subtitle, brand name, footer text and accent colour are all settings.
+- Speaker names and timestamps on every message.
+- Revised captions are handled. Meet keeps correcting the newest words, so VoiceKeep waits for them to settle and updates the message instead of saving duplicates.
+- Gaps are marked. Pauses, captions turned off and rejoining a call show up in the transcript instead of being skipped.
+- Rejoin within 5 minutes and it continues the same transcript.
+- Light and dark mode, following your system.
+- The header and footer are customizable. Title, subtitle, brand name, footer text and accent colour are all settings.
 
-## Using it
+## Usage
 
 ![Turn on captions](docs/images/promo/screenshots/screenshot-2-starts-by-itself.png)
 
@@ -81,7 +81,7 @@ Without `unlimitedStorage`, Chrome gives an extension about 10 MB. That's a lot 
 
 ---
 
-## Install from source
+## Installation
 
 Plain HTML, CSS and JavaScript. No build step, no dependencies.
 
@@ -94,7 +94,7 @@ Needs Chrome 116 or newer.
 
 > After updating the extension, reload any open Meet tab. An open tab keeps running the old version until you do.
 
-## Settings
+## Configuration
 
 Open **Settings** from the popup. Basic options are shown by default, advanced ones are collapsed. Highlights:
 
@@ -103,9 +103,18 @@ Open **Settings** from the popup. Basic options are shown by default, advanced o
 | Capture | Auto-start, rejoin merge window, save speakers' profile pictures |
 | Saving | Meetings to keep, delete after N days, delete oldest when full |
 | Export | Default format, timestamps, file name pattern, title / subtitle / brand / footer / accent colour |
-| Appearance | System, light or dark |
+| Appearance | Language, system / light / dark theme |
 
 Settings can be imported and exported as JSON, and reset to defaults.
+
+## Languages
+
+VoiceKeep speaks English, Deutsch, हिन्दी, 日本語, 한국어, Español, Français, Português (Brasil), 简体中文 and Русский.
+**Settings → Appearance → Language** is on *Automatic* by default and follows your browser.
+
+Every word the user sees is in `src/locales/`, one file per language. To fix a word or add a language, see
+[docs/ADDING-A-LANGUAGE.md](docs/ADDING-A-LANGUAGE.md). The translations were machine-assisted and not yet reviewed by
+native speakers, so corrections are welcome.
 
 ## How it works
 
@@ -121,7 +130,7 @@ Exporting goes: saved transcript → normalized → export model → feature hoo
 
 Full write-up, data format and diagrams are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-### Project layout
+### Project structure
 
 | Path | What's in it |
 |---|---|
@@ -134,14 +143,15 @@ Full write-up, data format and diagrams are in [docs/ARCHITECTURE.md](docs/ARCHI
 | `src/options/` | Settings page, generated from the schema |
 | `src/export/` | Exporters and the document template |
 | `src/features/` | Optional add-ons (example: word count) |
+| `src/locales/` | All text the user sees, one file per language |
 | `src/shared/` | Storage, settings, messages, logging, utilities |
 | `docs/` | Architecture and how-to guides |
 | `tests/` | Unit and browser tests |
 
-## Development
+## Contributing
 
 ```bash
-npm test                    # 90 unit tests, no browser needed
+npm test                    # unit tests, no browser needed
 node tests/e2e/run.mjs      # loads the extension in Chromium (needs Playwright)
 ```
 
@@ -186,8 +196,6 @@ Reload the Meet tab and filter the console for `VoiceKeep`.
 - Captions are only as good as Meet's own speech recognition.
 
 ## Roadmap
-
-Ideas, not promises:
 
 - Markdown export
 - Transcript summary (design notes in `src/features/README.md`)

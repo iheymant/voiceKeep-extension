@@ -185,15 +185,11 @@ test("flush commits pending text and nextDueTime reflects the debounce", () => {
   assert.equal(r.strategy.nextDueTime(), null);
 });
 
-// Characterization of the pause leak found in 0.2.0: a block that keeps growing while capture is
-// paused used to overwrite the entry written before the pause with words spoken during it.
 test("pause: words spoken while paused never reach the earlier entry", () => {
   const r = rig();
   r.feed(0, [b("b1", "Ann", "before the pause")]);
   r.settle(0);
   r.store.apply(r.strategy.seal());
-  // capture is off: the content script does not call ingest while paused.
-  // On resume the same block is on screen with longer text.
   r.strategy.armIgnore([b("b1", "Ann", "before the pause and while it was paused")], 20_000);
   r.feed(20_500, [b("b1", "Ann", "before the pause and while it was paused")]);
   r.settle(20_500);

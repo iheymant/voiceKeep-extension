@@ -1,3 +1,4 @@
+import { t } from "../../shared/i18n.js";
 import { meetingRow, entriesRow, speakersRow, featureRows } from "./stats.js";
 
 export default ({ snapshot, settings }) => ({
@@ -8,7 +9,7 @@ export default ({ snapshot, settings }) => ({
     ...featureRows(snapshot, settings),
   ],
   secondary: [
-    { id: "end-and-save", label: "End and save" },
-    { id: "clear", label: "Clear" },
+    { id: "end-and-save", label: t("btn.endAndSave") },
+    { id: "clear", label: t("btn.clear") },
   ],
 });

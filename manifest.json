@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "VoiceKeep - Google Meet Captions Saved as Transcripts",
-  "description": "Save Google Meet captions as a clean transcript with speaker names. Searchable, downloadable, and stored only on your device.",
-  "version": "0.2.14",
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "version": "0.2.15",
   "icons": {
     "16": "assets/icons/icon16.png",
     "32": "assets/icons/icon32.png",
@@ -34,7 +35,8 @@
         "src/content/*",
         "src/shared/*",
         "src/core/*",
-        "src/features/*"
+        "src/features/*",
+        "src/locales/*"
       ],
       "matches": ["https://meet.google.com/*"]
     }

@@ -1,4 +1,11 @@
 const $ = (id) => document.getElementById(id);
+// Words for the script. The exporter writes them into the file as window.VK_TEXT.
+const T = window.VK_TEXT ?? {};
+const phrase = (forms, n, vars) => {
+  const rule = new Intl.PluralRules(T.locale || "en").select(n);
+  const text = forms?.[rule] ?? forms?.other ?? "";
+  return text.replace(/\{(\w+)\}/g, (all, k) => (k in vars ? vars[k] : all));
+};
 const turns = () => [...document.querySelectorAll("[data-turn]")];
 const gaps = () => [...document.querySelectorAll("[data-gap]")];
 const entries = () => [...document.querySelectorAll("[data-entry]")];
@@ -25,7 +32,7 @@ const handlers = {
       .join("\n\n");
     try {
       await navigator.clipboard.writeText(text);
-      setStatus("Copied");
+      setStatus(T.copied ?? "Copied");
     } catch {
       // the clipboard API is blocked for some file.
       const range = document.createRange();
@@ -33,7 +40,7 @@ const handlers = {
       const sel = getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
-      setStatus("Selected. Press Ctrl/Cmd+C to copy");
+      setStatus(T.selectedToCopy ?? "Selected. Press Ctrl/Cmd+C to copy");
     }
   },
   install() {
@@ -88,10 +95,9 @@ function applyFilters() {
   gaps().forEach((g) => (g.hidden = filtering));
   $("vk-nomatch").hidden = shown > 0 || entries().length === 0;
   const total = entries().length;
-  const noun = (n) => (n === 1 ? "message" : "messages");
   $("vk-count").textContent = filtering
-    ? `${shown} of ${total} ${noun(total)}`
-    : `${total} ${noun(total)}`;
+    ? phrase(T.countFiltered, total, { shown, total })
+    : phrase(T.count, total, { count: total });
   document
     .querySelectorAll(".speaker-chip")
     .forEach((c) =>

@@ -1,154 +1,116 @@
 import { UI_STATE as S } from "./states.js";
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// Which text each state shows, and when. The words themselves are in src/locales/en.js (and the
+// other language files). Every function takes the translate function t() as its second argument,
+// so this file stays free of the browser.
+
+const variantOf = (variant, known) =>
+  known.includes(variant) ? variant : "default";
 
 export const STATE_COPY = {
-  [S.NO_MEETING_TAB]: () => ({
-    pill: "Not in a meeting",
-    heading: "Open Google Meet to start capturing",
-    helper:
-      "VoiceKeep reads the captions Meet already shows and keeps a transcript on this device. No audio or video is recorded.",
+  [S.NO_MEETING_TAB]: (_ctx, t) => ({
+    pill: t("state.noMeetingTab.pill"),
+    heading: t("state.noMeetingTab.heading"),
+    helper: t("state.noMeetingTab.helper"),
   }),
 
-  [S.MEET_TAB_ELSEWHERE]: ({ variant, code }) => ({
-    pill: "Meeting is in another tab",
-    heading:
-      variant === "home"
-        ? "Meet is open in another tab"
-        : variant === "ended"
-          ? "That meeting has ended and is saved"
-          : variant === "asleep"
-            ? "That tab is asleep"
-            : "Your meeting is in another tab",
-    helper:
-      variant === "lobby"
-        ? `You're in the lobby of ${code}. Switch to it to join and turn on captions.`
-        : variant === "asleep"
-          ? "Switching to it wakes it up."
-          : variant === "ended"
-            ? "Switch to it, or download the transcript from the list below."
-            : "Switch to it to join or start a call.",
+  [S.MEET_TAB_ELSEWHERE]: ({ variant, code }, t) => ({
+    pill: t("state.meetElsewhere.pill"),
+    heading: t(
+      `state.meetElsewhere.heading.${variantOf(variant, ["home", "ended", "asleep"])}`,
+    ),
+    helper: t(
+      `state.meetElsewhere.helper.${variantOf(variant, ["lobby", "asleep", "ended"])}`,
+      { code },
+    ),
   }),
 
-  [S.ON_MEET_IDLE]: ({ variant }) =>
-    variant === "lobby"
-      ? {
-          pill: "In the lobby",
-          heading: "Ready to join?",
-          helper: "Join the meeting. Capture starts when captions are on.",
-        }
-      : {
-          pill: "On Google Meet",
-          heading: "Join or start a meeting",
-          helper:
-            "Capture starts when captions are on. Nothing is saved from the home page.",
-        },
+  [S.ON_MEET_IDLE]: ({ variant }, t) => {
+    const kind = variant === "lobby" ? "lobby" : "home";
+    return {
+      pill: t(`state.onMeetIdle.${kind}.pill`),
+      heading: t(`state.onMeetIdle.${kind}.heading`),
+      helper: t(`state.onMeetIdle.${kind}.helper`),
+    };
+  },
 
-  [S.CAPTIONS_OFF]: ({ variant, entries, platform }) => {
+  [S.CAPTIONS_OFF]: ({ variant, entries, platform }, t) => {
     const toggle = platform?.captionsToggle;
     return {
-      pill: "Captions are off",
-      heading: "Turn on captions (CC) to start capturing",
+      pill: t("state.captionsOff.pill"),
+      heading: t("state.captionsOff.heading"),
       helper:
         variant === "hadEntries"
-          ? `${plural(entries, "Message is", "Messages are")} saved. Turn captions back on to continue in the same transcript.`
-          : "There is nothing to save until captions are on.",
+          ? t("state.captionsOff.helperSaved", { count: entries })
+          : t("state.captionsOff.helperEmpty"),
       tip: toggle
-        ? `Tip: press ${toggle.key} in the meeting, or use the ${toggle.label} button at the bottom of the screen.`
+        ? t("state.captionsOff.tip", { key: toggle.key, label: toggle.label })
         : null,
     };
   },
 
-  [S.READY]: () => ({
-    pill: "Ready to capture",
-    heading: "Captions are on. Ready to capture",
-    helper: "Nothing is saved until you press Start.",
+  [S.READY]: (_ctx, t) => ({
+    pill: t("state.ready.pill"),
+    heading: t("state.ready.heading"),
+    helper: t("state.ready.helper"),
   }),
 
-  [S.CAPTURING]: () => ({
-    pill: "Capturing",
-    heading: "Capturing this meeting",
-    helper: "Saved automatically every few seconds.",
+  [S.CAPTURING]: (_ctx, t) => ({
+    pill: t("state.capturing.pill"),
+    heading: t("state.capturing.heading"),
+    helper: t("state.capturing.helper"),
   }),
 
-  [S.PAUSED]: () => ({
-    pill: "Paused",
-    heading: "Capture is paused",
-    helper: "Captions spoken while paused are not saved.",
+  [S.PAUSED]: (_ctx, t) => ({
+    pill: t("state.paused.pill"),
+    heading: t("state.paused.heading"),
+    helper: t("state.paused.helper"),
   }),
 
-  [S.CAPTURE_BROKEN]: ({ entries }) => ({
-    pill: "Can't read captions",
-    heading: "Captions look on, but VoiceKeep can't read them",
-    helper: `Meet may have changed its page. Your ${plural(entries, "Message", "Messages")} so far ${entries === 1 ? "is" : "are"} safe.`,
+  [S.CAPTURE_BROKEN]: ({ entries }, t) => ({
+    pill: t("state.captureBroken.pill"),
+    heading: t("state.captureBroken.heading"),
+    helper: t("state.captureBroken.helper", { count: entries }),
   }),
 
-  [S.MEETING_ENDED]: ({ title }) => ({
-    pill: "Meeting ended",
-    heading: title || "Meeting ended",
-    helper: "Saved on this device. Find it later under Saved meetings.",
+  [S.MEETING_ENDED]: ({ title }, t) => ({
+    pill: t("state.meetingEnded.pill"),
+    heading: title || t("state.meetingEnded.heading"),
+    helper: t("state.meetingEnded.helper"),
   }),
 
-  [S.NEEDS_RELOAD]: () => ({
-    pill: "Reload needed",
-    heading: "Reload this tab to keep capturing",
-    helper:
-      "VoiceKeep was updated and this tab is still running the old version. Everything captured up to a few seconds ago is saved.",
-    note: "Reloading makes you leave the call; you can rejoin with the same link.",
+  [S.NEEDS_RELOAD]: (_ctx, t) => ({
+    pill: t("state.needsReload.pill"),
+    heading: t("state.needsReload.heading"),
+    helper: t("state.needsReload.helper"),
+    note: t("state.needsReload.note"),
   }),
 };
 
-export const FIRST_RUN = {
-  title: "Welcome to VoiceKeep",
-  steps: [
-    "Open a Meet call",
-    "Turn on captions (CC)",
-    "Download your transcript when it ends",
-  ],
-  privacy:
-    "Everything stays on this device. VoiceKeep also captures what others say, so let people know you're taking notes.",
-  reload: "Already have Meet open? Reload that tab once.",
+export const firstRun = (t) => ({
+  title: t("firstRun.title"),
+  steps: [t("firstRun.step1"), t("firstRun.step2"), t("firstRun.step3")],
+  privacy: t("firstRun.privacy"),
+  reload: t("firstRun.reload"),
+});
+
+// Banner ids come from the worker ("save-retrying" ...). Unknown ids show the id itself.
+export const bannerText = (id, t) => {
+  const key = `banner.${id}`;
+  const text = t(key);
+  return text === key ? id : text;
 };
 
-export const BANNERS = {
-  "save-retrying": "Saving is taking longer than usual. Retrying…",
-  "save-failing": "Can't save to this device. Download now so nothing is lost.",
-  "storage-full":
-    "Browser storage is full. Delete old meetings or download this one.",
-  wiped: "Saved data was deleted. New captions are saved as a new transcript.",
+// Toolbar icon hover text. Which key goes with which state.
+const TOOLTIP_KEY = {
+  [S.CAPTURING]: "tooltip.capturing",
+  [S.PAUSED]: "tooltip.paused",
+  [S.READY]: "tooltip.ready",
+  [S.CAPTIONS_OFF]: "tooltip.captionsOff",
+  [S.CAPTURE_BROKEN]: "tooltip.captureBroken",
+  [S.NEEDS_RELOAD]: "tooltip.needsReload",
+  [S.MEETING_ENDED]: "tooltip.meetingEnded",
 };
 
-export const TOASTS = {
-  unreachable: "Couldn't reach the meeting tab. Reload it and try again.",
-  timeout: "That took too long. Try again.",
-  actionFailed: (verb, reason) => `Couldn't ${verb} capture: ${reason}.`,
-  cleared: "Transcript cleared.",
-  exportFailed: (format, reason) =>
-    `Couldn't create the ${format} file: ${reason}.`,
-  copied: "Copied to clipboard.",
-  clipboardBlocked: "Couldn't copy. Download the file instead.",
-  unknownState:
-    "VoiceKeep isn't sure what Meet is doing. Your saved meetings are safe.",
-};
-
-export const LIST = {
-  empty: "Nothing saved yet. Meetings appear here once captions are captured.",
-  pruneNote: (max, notDownloaded) =>
-    `Older meetings are removed after ${max}.${notDownloaded ? ` ${notDownloaded} not downloaded yet.` : ""}`,
-  recovered: "Recovered after an interruption",
-};
-
-export const TOOLTIPS = {
-  [S.CAPTURING]: ({ entries }) =>
-    `VoiceKeep - capturing, ${plural(entries, "Message", "Messages")}`,
-  [S.PAUSED]: () => "VoiceKeep - paused",
-  [S.READY]: () => "VoiceKeep - ready to capture",
-  [S.CAPTIONS_OFF]: () => "VoiceKeep - captions are off",
-  [S.CAPTURE_BROKEN]: () => "VoiceKeep - can't read captions",
-  [S.NEEDS_RELOAD]: () => "VoiceKeep - reload the tab",
-  [S.MEETING_ENDED]: () => "VoiceKeep - meeting saved",
-  default: () => "VoiceKeep",
-};
-
-export const tooltipFor = (state, ctx) =>
-  (TOOLTIPS[state] ?? TOOLTIPS.default)(ctx ?? {});
+export const tooltipFor = (state, ctx, t) =>
+  t(TOOLTIP_KEY[state] ?? "tooltip.default", { count: ctx?.entries ?? 0 });

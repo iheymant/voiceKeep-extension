@@ -50,7 +50,13 @@ export function buildExportModel(transcript, options = {}) {
     ...model.gaps.map((gap) => ({
       kind: "gap",
       at: gap.from,
-      gap: { ...gap, label: GAP_LABELS[gap.reason] ?? gap.reason },
+      gap: {
+        ...gap,
+        label:
+          options.gapLabels?.[gap.reason] ??
+          GAP_LABELS[gap.reason] ??
+          gap.reason,
+      },
     })),
   ].sort((a, b) => a.at - b.at);
 
@@ -61,6 +67,7 @@ export function buildExportModel(transcript, options = {}) {
   return model;
 }
 
+// English fallback. The wording shown to people is in src/locales (gap.*) and passed in as options.gapLabels.
 export const GAP_LABELS = {
   paused: "Capture paused",
   "captions-off": "Captions were off",

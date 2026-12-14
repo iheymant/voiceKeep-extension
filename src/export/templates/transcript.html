@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}" dir="{{dir}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <span class="brand"><span class="brand-mark" aria-hidden="true">{{brandMark}}</span>{{brand}}</span>
-    <nav class="actions" aria-label="Document actions">
+    <nav class="actions" aria-label="{{lblActions}}">
       {{{actions}}}
     </nav>
   </div>
@@ -27,11 +27,11 @@
     {{{statusNote}}}
     <a class="credit-pill" href="https://0xhemant.com/builds/voicekeep/" target="_blank" rel="noopener">
   <span class="credit-mark" aria-hidden="true">V</span>
-  Recorded with VoiceKeep <span aria-hidden="true">↗</span>
+  {{lblCredit}} <span aria-hidden="true">↗</span>
 </a>
   </section>
 
-  <section class="facts" aria-label="Meeting details">
+  <section class="facts" aria-label="{{lblDetails}}">
     {{{facts}}}
   </section>
 
@@ -39,33 +39,34 @@
 
   {{{sections}}}
 
-  <section class="reader" aria-label="Transcript">
+  <section class="reader" aria-label="{{lblTranscript}}">
     <div class="toolbar">
       <label class="search">
-        <span class="visually-hidden">Search the transcript</span>
-        <input id="vk-search" type="search" placeholder="Search the transcript" autocomplete="off">
+        <span class="visually-hidden">{{lblSearch}}</span>
+        <input id="vk-search" type="search" placeholder="{{lblSearch}}" autocomplete="off">
       </label>
       {{{timesToggle}}}
       <span id="vk-count" class="count" role="status" aria-live="polite"></span>
     </div>
-    <div id="vk-transcript" class="transcript" tabindex="0" aria-label="Transcript text">
+    <div id="vk-transcript" class="transcript" tabindex="0" aria-label="{{lblTranscriptText}}">
       {{{body}}}
-      <p id="vk-nomatch" class="empty" hidden>Nothing matches. Clear the search or the speaker filter.</p>
+      <p id="vk-nomatch" class="empty" hidden>{{lblNoMatch}}</p>
     </div>
-    <button id="vk-top" class="to-top" type="button" hidden>Back to top</button>
+    <button id="vk-top" class="to-top" type="button" hidden>{{lblBackToTop}}</button>
   </section>
 
   <aside class="promo">
   <div>
-    <strong>Captured with VoiceKeep</strong>
-    <p>Saves your Google Meet captions with speaker names. Everything stays on your device.</p>
+    <strong>{{lblPromoTitle}}</strong>
+    <p>{{lblPromoText}}</p>
   </div>
-  <a class="promo-btn" href="https://0xhemant.com/builds/voicekeep/" target="_blank" rel="noopener">Add VoiceKeep to Chrome</a>
+  <a class="promo-btn" href="https://0xhemant.com/builds/voicekeep/" target="_blank" rel="noopener">{{lblPromoButton}}</a>
 </aside>
 
   <footer class="doc-footer">{{footer}}<span class="action-status" id="vk-status" role="status" aria-live="polite"></span></footer>
 </main>
 <script>
+window.VK_TEXT = {{{i18nJson}}};
 {{{script}}}
 </script>
 </body>

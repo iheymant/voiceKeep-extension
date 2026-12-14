@@ -4,7 +4,8 @@ import { getPlatform } from "../shared/platforms.js";
 import { createLogger, initLogger } from "../shared/logger.js";
 import { selectUiState } from "../core/ui-state.js";
 import { UI_STATE as S } from "../core/states.js";
-import { STATE_COPY, FIRST_RUN, TOASTS, LIST } from "../core/copy.js";
+import { STATE_COPY, firstRun } from "../core/copy.js";
+import { t, setLanguage, translatePage } from "../shared/i18n.js";
 import { formatElapsed } from "../shared/utils/time.js";
 import { h } from "../shared/utils/dom.js";
 import { getContext } from "./context.js";
@@ -32,6 +33,8 @@ async function main() {
   ctx = await getContext();
   toaster = createToaster($("toast"));
   store = await createStore(render);
+  setLanguage(store.data.settings.appearance.language);
+  translatePage();
 
   exportMenu = createExportMenu(store.data.settings.export.defaultFormat);
   $("format-slot").append(exportMenu.element);
@@ -46,6 +49,11 @@ async function main() {
 function render() {
   const { data } = store;
   applyTheme(data.settings.appearance.theme);
+  if (
+    setLanguage(data.settings.appearance.language) !==
+    document.documentElement.lang
+  )
+    translatePage();
 
   const ui = selectUiState({
     registry: data.registry,
@@ -62,14 +70,17 @@ function render() {
     snapshot?.platform ?? summary?.platform ?? "meet",
   );
   const copy = STATE_COPY[ui.state]
-    ? STATE_COPY[ui.state]({
-        variant: ui.variant,
-        code: snapshot?.meetingCode ?? summary?.meetingId ?? "",
-        entries: snapshot?.counters.entries ?? summary?.entryCount ?? 0,
-        title: snapshot?.title ?? summary?.title ?? "",
-        platform,
-      })
-    : { pill: "", heading: TOASTS.unknownState };
+    ? STATE_COPY[ui.state](
+        {
+          variant: ui.variant,
+          code: snapshot?.meetingCode ?? summary?.meetingId ?? "",
+          entries: snapshot?.counters.entries ?? summary?.entryCount ?? 0,
+          title: snapshot?.title ?? summary?.title ?? "",
+          platform,
+        },
+        t,
+      )
+    : { pill: "", heading: t("toast.unknownState") };
   const view = (VIEWS[ui.state] ?? VIEWS[S.NO_MEETING_TAB])({
     snapshot,
     summary,
@@ -101,6 +112,7 @@ function applyTheme(theme) {
 }
 
 function renderFirstRun() {
+  const FIRST_RUN = firstRun(t);
   return h(
     "section",
     { class: "first-run" },
@@ -120,7 +132,7 @@ function renderFirstRun() {
         "data-id": "first-run-ok",
         onclick: () => actions.finishOnboarding(),
       },
-      "Got it",
+      t("btn.gotIt"),
     ),
   );
 }
@@ -131,7 +143,7 @@ function renderOthers(ui) {
     h(
       "section",
       { class: "others" },
-      h("h2", {}, "Also active"),
+      h("h2", {}, t("list.alsoActive")),
       h(
         "ul",
         {},
@@ -142,7 +154,7 @@ function renderOthers(ui) {
             h(
               "span",
               { dir: "auto" },
-              `${entry.snapshot.meetingCode ?? "Meeting"} - ${STATE_COPY[state]({ variant: null, code: "", entries: entry.snapshot.counters.entries, title: "", platform: null }).pill}`,
+              `${entry.snapshot.meetingCode ?? t("list.meeting")} - ${STATE_COPY[state]({ variant: null, code: "", entries: entry.snapshot.counters.entries, title: "", platform: null }, t).pill}`,
             ),
             h(
               "button",
@@ -151,7 +163,7 @@ function renderOthers(ui) {
                 class: "link",
                 onclick: () => actions.switchToTab(entry),
               },
-              "Go to tab",
+              t("list.goToTab"),
             ),
           ),
         ),
@@ -172,8 +184,13 @@ function renderHistory() {
   ).length;
 
   $("history-note").textContent = meetings.length
-    ? LIST.pruneNote(settings.storage.maxMeetings, notDownloaded)
-    : LIST.empty;
+    ? notDownloaded
+      ? t("list.pruneNotePending", {
+          max: settings.storage.maxMeetings,
+          pending: notDownloaded,
+        })
+      : t("list.pruneNote", { max: settings.storage.maxMeetings })
+    : t("list.empty");
   $("history-list").replaceChildren(
     ...meetings.map((m) =>
       renderMeetingCard(m, {
@@ -227,7 +244,7 @@ function applyReturnedSnapshot(tabId, result) {
 
 async function command(type, verb, payload) {
   const entry = lastUi.focus;
-  if (!entry) return report({ message: TOASTS.unreachable });
+  if (!entry) return report({ message: t("toast.unreachable") });
   const result = await actions.sessionCommand(entry.tabId, type, payload, verb);
   if (!result.ok) return report(result);
   applyReturnedSnapshot(entry.tabId, result);
@@ -253,17 +270,17 @@ async function run(id) {
       return command(MSG.SESSION_RESUME, "resume");
     case "end-and-save": {
       const result = await command(MSG.SESSION_END_AND_SAVE, "end");
-      if (result) toaster.show("Saved. You can download it below.");
+      if (result) toaster.show(t("toast.saved"));
       return;
     }
     case "clear": {
       const result = await command(MSG.SESSION_CLEAR, "clear");
       if (!result) return;
       const token = result.data.undoToken;
-      toaster.show(TOASTS.cleared, {
+      toaster.show(t("toast.cleared"), {
         ms: UNDO_WINDOW_MS,
         action: {
-          label: "Undo",
+          label: t("btn.undo"),
           run: () =>
             command(MSG.SESSION_UNDO_CLEAR, "undo", { undoToken: token }),
         },
@@ -284,8 +301,7 @@ async function run(id) {
           {},
           "save",
         );
-      if (!recordId)
-        return report({ message: "Nothing is saved for this meeting yet." });
+      if (!recordId) return report({ message: t("toast.nothingSaved") });
       await download(recordId);
       if (id === "download")
         await actions.acknowledgeEnded(snapshot?.sessionId, recordId);
@@ -314,7 +330,7 @@ main().catch((err) => {
     h(
       "p",
       { class: "banner banner-error", role: "alert" },
-      `VoiceKeep couldn't start: ${err.message}`,
+      t("toast.startFailed", { reason: err.message }),
     ),
   );
 });

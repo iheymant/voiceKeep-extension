@@ -10,6 +10,7 @@ import { FULL_SCHEMA } from "../shared/full-schema.js";
 import { resolveSettings } from "../core/settings-core.js";
 import { triggerDownload } from "../shared/utils/download.js";
 import { initLogger } from "../shared/logger.js";
+import { t, setLanguage, translatePage } from "../shared/i18n.js";
 import { renderForm } from "./schema-form.js";
 import { renderDataPanel } from "./data-panel.js";
 
@@ -28,10 +29,10 @@ const say = (text) => ($("message").textContent = text);
 async function save(patch) {
   try {
     await updateSettings(patch, FULL_SCHEMA);
-    say("Saved.");
+    say(t("options.saved"));
   } catch (err) {
     console.error("[VoiceKeep][options] could not save settings:", err);
-    say(`Couldn't save: ${err.message}.`);
+    say(t("options.couldntSave", { reason: err.message }));
   }
 }
 
@@ -70,12 +71,21 @@ async function main() {
   await initLogger();
   values = await getSettings(FULL_SCHEMA);
   applyTheme(values.appearance.theme);
+  setLanguage(values.appearance.language);
+  translatePage();
   draw();
   drawData();
 
   onSettingsChanged((next) => {
+    const languageChanged =
+      next.appearance.language !== values.appearance.language;
     values = next;
     applyTheme(next.appearance.theme);
+    if (languageChanged) {
+      setLanguage(next.appearance.language);
+      translatePage();
+      drawData();
+    }
     draw();
   }, FULL_SCHEMA);
 
@@ -102,23 +112,23 @@ async function main() {
         typeof parsed !== "object" ||
         Array.isArray(parsed)
       )
-        throw new Error("not a settings file");
+        throw new Error(t("options.notSettingsFile"));
       // Invalid values are replaced by defaults when read, so a bad file cannot break the extension.
       resolveSettings(FULL_SCHEMA, parsed);
       await replaceOverrides(parsed);
-      say("Settings imported.");
+      say(t("options.imported"));
     } catch (err) {
-      say(`Couldn't import that file: ${err.message}.`);
+      say(t("options.couldntImport", { reason: err.message }));
     }
   });
 
   $("reset-all").addEventListener("click", async () => {
     await resetSettings();
-    say("All settings are back to their defaults.");
+    say(t("options.resetDone"));
   });
 }
 
 main().catch((err) => {
   console.error("[VoiceKeep][options] failed to start:", err);
-  say(`Couldn't load settings: ${err.message}.`);
+  say(t("options.loadFailed", { reason: err.message }));
 });

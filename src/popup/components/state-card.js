@@ -1,4 +1,5 @@
 import { h } from "../../shared/utils/dom.js";
+import { t } from "../../shared/i18n.js";
 import { PRIMARY_LABEL } from "../views/index.js";
 
 export function renderStateCard({ ui, copy, view, onAction }) {
@@ -27,7 +28,7 @@ export function renderStateCard({ ui, copy, view, onAction }) {
         "data-id": "primary",
         onclick: () => onAction(ui.primary),
       },
-      PRIMARY_LABEL[ui.primary] ?? ui.primary,
+      PRIMARY_LABEL[ui.primary] ? t(PRIMARY_LABEL[ui.primary]) : ui.primary,
     );
 
   return h(
@@ -39,9 +40,7 @@ export function renderStateCard({ ui, copy, view, onAction }) {
       h("span", { class: "pill-dot", "aria-hidden": "true" }),
       copy.pill,
     ),
-    ...ui.chips.map(() =>
-      h("p", { class: "chip" }, "This meeting is in another tab"),
-    ),
+    ...ui.chips.map(() => h("p", { class: "chip" }, t("card.otherTab"))),
     h("h2", { class: "heading", dir: "auto" }, copy.heading),
     copy.helper && h("p", { class: "muted" }, copy.helper),
     copy.tip && h("p", { class: "muted tip" }, copy.tip),

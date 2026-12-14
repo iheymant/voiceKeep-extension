@@ -1,4 +1,5 @@
 import { h } from "../shared/utils/dom.js";
+import { t, tOr, languageList } from "../shared/i18n.js";
 import { GROUPS } from "../core/settings-schema.js";
 import { coerce, getPath } from "../core/settings-core.js";
 
@@ -14,13 +15,30 @@ function sections(schema) {
   return [...out.entries()];
 }
 
+// The words for every setting live in src/locales/en.js as "settings.<key>.label" and ".help".
+// The label in the schema is only the fallback for a setting nobody has written text for yet.
+const labelOf = (def) => tOr(`settings.${def.key}.label`, def.label);
+const helpOf = (def) =>
+  def.help ? tOr(`settings.${def.key}.help`, def.help) : null;
+const unitOf = (def) =>
+  def.unit ? tOr(`settings.unit.${def.unit}`, def.unit) : "";
+const groupLabel = (title) =>
+  tOr(`settings.group.${title.toLowerCase()}`, title);
+
+function optionLabel(def, value) {
+  if (def.key === "appearance.language" && value !== "auto")
+    return languageList().find((l) => l.code === value)?.name ?? value;
+  return tOr(`settings.${def.key}.option.${value}`, value);
+}
+
 function describeLimits(def) {
   const v = def.validate ?? {};
   if (v.min !== undefined && v.max !== undefined)
-    return `Allowed: ${v.min} to ${v.max}${def.unit ? ` ${def.unit}` : ""}.`;
-  if (v.maxLength)
-    return `At most ${v.maxLength} characters; letters, digits and _ - . { } only.`;
-  return "That value is not allowed.";
+    return def.unit
+      ? t("settings.limit.range", { min: v.min, max: v.max, unit: unitOf(def) })
+      : t("settings.limit.rangeNoUnit", { min: v.min, max: v.max });
+  if (v.maxLength) return t("settings.limit.maxLength", { max: v.maxLength });
+  return t("settings.limit.invalid");
 }
 
 function control(def, value, { onChange, onInvalid }) {
@@ -43,7 +61,7 @@ function control(def, value, { onChange, onInvalid }) {
         "select",
         { id, onchange: (e) => commit(e.target.value) },
         (def.validate?.options ?? []).map((o) =>
-          h("option", { value: o, selected: o === value }, o),
+          h("option", { value: o, selected: o === value }, optionLabel(def, o)),
         ),
       );
     case "int":
@@ -92,7 +110,7 @@ export function renderForm({
       h(
         "div",
         { class: "group-head" },
-        h("h2", { id: `g-${title}` }, title),
+        h("h2", { id: `g-${title}` }, groupLabel(title)),
         changed.length > 0 &&
           h(
             "button",
@@ -101,7 +119,7 @@ export function renderForm({
               class: "link",
               onclick: () => onReset(shown.map((d) => d.key)),
             },
-            `Reset ${title.toLowerCase()}`,
+            t("settings.resetGroup", { group: groupLabel(title) }),
           ),
       ),
       shown.map((def) => {
@@ -119,24 +137,24 @@ export function renderForm({
                 "label",
                 { for: `s-${def.key}` },
                 control(def, value, { onChange, onInvalid }),
-                h("span", {}, def.label),
+                h("span", {}, labelOf(def)),
               )
             : h(
                 "label",
                 { for: `s-${def.key}` },
-                def.label,
-                def.unit && h("span", { class: "muted" }, ` (${def.unit})`),
+                labelOf(def),
+                def.unit && h("span", { class: "muted" }, ` (${unitOf(def)})`),
               ),
           !isBool && control(def, value, { onChange, onInvalid }),
-          def.help && h("p", { class: "muted help" }, def.help),
+          helpOf(def) && h("p", { class: "muted help" }, helpOf(def)),
           def.applies &&
             def.applies !== "live" &&
             h(
               "p",
               { class: "muted help" },
               def.applies === "reload"
-                ? "Reload Meet tabs to apply."
-                : "Applies to the next meeting.",
+                ? t("settings.applies.reload")
+                : t("settings.applies.nextSession"),
             ),
           errors[def.key] &&
             h("p", { class: "error", role: "alert" }, errors[def.key]),
@@ -148,7 +166,7 @@ export function renderForm({
                 class: "link",
                 onclick: () => onReset([def.key]),
               },
-              "Reset to default",
+              t("settings.resetDefault"),
             ),
         );
       }),

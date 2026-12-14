@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { selectUiState, tabState, ENDED_TTL_MS } from "../../src/core/ui-state.js";
 import { UI_STATE as S, PRIMARY_ACTION, ATTENTION_RANK, BADGE } from "../../src/core/states.js";
-import { STATE_COPY, TOOLTIPS } from "../../src/core/copy.js";
+import { STATE_COPY, tooltipFor } from "../../src/core/copy.js";
+import { t } from "../../src/shared/i18n.js";
 import { VIEWS, PRIMARY_LABEL } from "../../src/popup/views/index.js";
 
 const NOW = 1_000_000_000;
@@ -87,7 +88,7 @@ test("first run is an overlay, not a state", () => {
 
 test("every state has copy, a view, a tooltip entry, one primary action and an attention rank", () => {
   for (const state of Object.values(S)) {
-    const copy = STATE_COPY[state]({ variant: null, code: "abc", entries: 2, title: "t", platform: { captionsToggle: { label: "CC", key: "C" } } });
+    const copy = STATE_COPY[state]({ variant: null, code: "abc", entries: 2, title: "t", platform: { captionsToggle: { label: "CC", key: "C" } } }, t);
     assert.ok(copy.pill && copy.heading, `${state} copy`);
     assert.equal(typeof VIEWS[state], "function", `${state} view`);
     assert.ok(state in PRIMARY_ACTION, `${state} primary action declared`);
@@ -95,7 +96,8 @@ test("every state has copy, a view, a tooltip entry, one primary action and an a
     if (PRIMARY_ACTION[state]) assert.ok(PRIMARY_LABEL[PRIMARY_ACTION[state]], `${state} primary label`);
     if (BADGE[state]) assert.match(BADGE[state].text, /^[\x20-\x7e]{1,4}$/, `${state} badge is short ASCII`);
   }
-  assert.ok(TOOLTIPS.default);
+  assert.equal(tooltipFor("nope", {}, t), "VoiceKeep");
+  assert.equal(tooltipFor(S.CAPTURING, { entries: 1 }, t), "VoiceKeep - capturing, 1 message");
 });
 
 test("every view returns rows for a live snapshot", () => {

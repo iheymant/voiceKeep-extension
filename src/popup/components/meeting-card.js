@@ -1,7 +1,7 @@
 import { h } from "../../shared/utils/dom.js";
 import { getPlatform } from "../../shared/platforms.js";
 import { formatDateTime, formatDuration } from "../../shared/utils/time.js";
-import { LIST } from "../../core/copy.js";
+import { t } from "../../shared/i18n.js";
 
 export function renderMeetingCard(
   summary,
@@ -16,9 +16,9 @@ export function renderMeetingCard(
 ) {
   const platform = getPlatform(summary.platform);
   const tags = [
-    live && "Live",
-    summary.status === "interrupted" && LIST.recovered,
-    !live && !summary.exportedAt && "Not downloaded",
+    live && t("card.live"),
+    summary.status === "interrupted" && t("list.recovered"),
+    !live && !summary.exportedAt && t("card.notDownloaded"),
   ].filter(Boolean);
 
   return h(
@@ -34,7 +34,7 @@ export function renderMeetingCard(
         platform.icon && h("img", { src: platform.icon, alt: "" }),
         platform.label,
       ),
-      ` · ${formatDateTime(summary.startedAt)} · ${formatDuration(summary.endedAt - summary.startedAt)} · ${summary.entryCount} ${summary.entryCount === 1 ? "Message" : "Messages"}`,
+      ` · ${formatDateTime(summary.startedAt)} · ${formatDuration(summary.endedAt - summary.startedAt)} · ${t("card.messages", { count: summary.entryCount })}`,
     ),
     tags.length > 0 && h("p", { class: "meeting-tags" }, tags.join(" · ")),
     confirming
@@ -43,9 +43,9 @@ export function renderMeetingCard(
           {
             class: "card-actions",
             role: "group",
-            "aria-label": "Confirm delete",
+            "aria-label": t("card.confirmGroup"),
           },
-          h("span", { class: "muted" }, "Delete this transcript?"),
+          h("span", { class: "muted" }, t("card.deleteQuestion")),
           h(
             "button",
             {
@@ -54,12 +54,12 @@ export function renderMeetingCard(
               "data-id": `confirm-${summary.id}`,
               onclick: () => onConfirmDelete(summary.id),
             },
-            "Delete",
+            t("card.delete"),
           ),
           h(
             "button",
             { type: "button", class: "btn", onclick: onCancelDelete },
-            "Keep",
+            t("card.keep"),
           ),
         )
       : h(
@@ -73,7 +73,7 @@ export function renderMeetingCard(
               "data-id": `download-${summary.id}`,
               onclick: () => onDownload(summary.id),
             },
-            "Download",
+            t("card.download"),
           ),
           h(
             "button",
@@ -83,7 +83,7 @@ export function renderMeetingCard(
               disabled: live,
               onclick: () => onAskDelete(summary.id),
             },
-            "Delete",
+            t("card.delete"),
           ),
         ),
   );

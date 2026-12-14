@@ -23,14 +23,15 @@ export const VIEWS = {
   [S.NEEDS_RELOAD]: needsReload,
 };
 
+// Which text key each primary button uses. The words are in src/locales/en.js.
 export const PRIMARY_LABEL = {
-  "open-meet": "Open Google Meet",
-  switch: "Go to the meeting tab",
-  "got-it": "Got it",
-  start: "Start capture",
-  pause: "Pause",
-  resume: "Resume",
-  "copy-diagnostics": "Copy diagnostics",
-  download: "Download transcript",
-  "reload-tab": "Reload tab",
+  "open-meet": "btn.openMeet",
+  switch: "btn.switch",
+  "got-it": "btn.gotIt",
+  start: "btn.start",
+  pause: "btn.pause",
+  resume: "btn.resume",
+  "copy-diagnostics": "btn.copyDiagnostics",
+  download: "btn.download",
+  "reload-tab": "btn.reloadTab",
 };

@@ -1,5 +1,3 @@
-// Every platform adapter must satisfy the same contract (see content/platforms/registry.js).
-// Adding a platform = add its adapter to ADAPTERS below; these checks then apply to it.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { meetAdapter } from "../src/content/platforms/meet/adapter.js";

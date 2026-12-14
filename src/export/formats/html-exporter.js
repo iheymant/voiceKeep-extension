@@ -6,20 +6,29 @@ import {
 } from "../../shared/utils/time.js";
 import { loadText as defaultLoadText } from "../../shared/utils/assets.js";
 import { renderTemplate } from "../render-template.js";
+import {
+  t,
+  tOr,
+  textForms,
+  currentLanguage,
+  currentDir,
+  currentMeta,
+} from "../../shared/i18n.js";
 
 const TEMPLATE_DIR = "src/export/templates/";
 
+// labelKey is looked up in src/locales. A feature can add its own button with a plain `label`.
 export const DOC_ACTIONS = [
-  { id: "print", label: "Print / Save as PDF", primary: true },
-  { id: "copy", label: "Copy transcript" },
-  { id: "install", label: "Get your own free transcripts", primary: true },
+  { id: "print", labelKey: "doc.print", primary: true },
+  { id: "copy", labelKey: "doc.copy" },
+  { id: "install", labelKey: "doc.install", primary: true },
 ];
 
 const renderActions = (actions) =>
   actions
     .map(
       (a) =>
-        `<button type="button" data-action="${escapeHtml(a.id)}"${a.primary ? ' class="primary"' : ""}>${escapeHtml(a.label)}</button>`,
+        `<button type="button" data-action="${escapeHtml(a.id)}"${a.primary ? ' class="primary"' : ""}>${escapeHtml(a.label ?? t(a.labelKey))}</button>`,
     )
     .join("\n    ");
 
@@ -33,7 +42,8 @@ const initialsOf = (name) => {
   if (!parts.length) return "?";
   const chars = [...parts[0]];
   const first = chars[0];
-  const second = parts.length > 1 ? [...parts[parts.length - 1]][0] : chars[1] ?? "";
+  const second =
+    parts.length > 1 ? [...parts[parts.length - 1]][0] : (chars[1] ?? "");
   return (first + second).toUpperCase();
 };
 
@@ -46,11 +56,11 @@ const renderAvatar = (name, picture) =>
 function renderFacts(model) {
   const { header } = model;
   const rows = [
-    ["Platform", header.platformLabel],
-    ["Date", formatDateTime(header.startedAt)],
-    ["Duration", formatDuration(header.durationMs)],
-    ["Participants", String(header.participants.length)],
-    ["Messages", String(model.transcript.entries.length)],
+    [t("doc.fact.platform"), header.platformLabel],
+    [t("doc.fact.date"), formatDateTime(header.startedAt)],
+    [t("doc.fact.duration"), formatDuration(header.durationMs)],
+    [t("doc.fact.participants"), String(header.participants.length)],
+    [t("doc.fact.messages"), String(model.transcript.entries.length)],
     ...model.meta.map((r) => [r.label, r.value]),
   ];
   return rows
@@ -69,8 +79,8 @@ function renderSpeakers(model) {
         `<li><button type="button" class="speaker-chip" data-speaker="${escapeHtml(s.name)}" aria-pressed="false">${renderAvatar(s.name, s.picture)}<span dir="auto">${escapeHtml(s.name)}</span> <span class="n">${s.entries}</span></button></li>`,
     )
     .join("\n      ");
-  return `<section class="speakers" aria-label="Participants">
-    <h2>Participants <span class="visually-hidden">(select one to filter the transcript)</span></h2>
+  return `<section class="speakers" aria-label="${escapeHtml(t("doc.participants"))}">
+    <h2>${escapeHtml(t("doc.participants"))} <span class="visually-hidden">${escapeHtml(t("doc.participantsHint"))}</span></h2>
     <ul class="speaker-list">
       ${chips}
     </ul>
@@ -88,12 +98,12 @@ function renderSections(model) {
 
 function renderBody(model) {
   if (!model.items.length)
-    return '<p class="empty">No captions were recorded.</p>';
+    return `<p class="empty">${escapeHtml(t("doc.noCaptions"))}</p>`;
   return model.items
     .map((item) => {
       if (item.kind === "gap") {
         const { gap } = item;
-        return `<p class="gap" data-gap>${escapeHtml(gap.label)}, ${escapeHtml(formatClock(gap.from))} to ${escapeHtml(formatClock(gap.to))}</p>`;
+        return `<p class="gap" data-gap>${escapeHtml(t("doc.gap", { label: gap.label, from: formatClock(gap.from), to: formatClock(gap.to) }))}</p>`;
       }
       const { turn } = item;
       const clock = formatClock(turn.startTime);
@@ -133,6 +143,18 @@ function bodyClasses(options) {
   return classes.length ? ` class="${classes.join(" ")}"` : "";
 }
 
+// The document runs by itself later, so the few words its script needs travel inside the file.
+// "<" is escaped so the text can never close the script tag.
+function textsForScript() {
+  return JSON.stringify({
+    locale: currentMeta().locale ?? currentLanguage(),
+    copied: t("doc.copied"),
+    selectedToCopy: t("doc.selectedToCopy"),
+    count: textForms("doc.count"),
+    countFiltered: textForms("doc.countFiltered"),
+  }).replace(/</g, "\\u003c");
+}
+
 export const htmlExporter = {
   id: "html",
   label: "HTML document",
@@ -157,7 +179,7 @@ export const htmlExporter = {
       style: `${tokens}\n${css}\n${accentOverride(options.accentColor)}`,
       bodyAttrs: bodyClasses(options),
       timesToggle: options.showTimestamps
-        ? '<label class="toggle"><input id="vk-times" type="checkbox" checked> Timestamps</label>'
+        ? `<label class="toggle"><input id="vk-times" type="checkbox" checked> ${escapeHtml(t("doc.timestamps"))}</label>`
         : "",
       brand,
       brandMark: [...(brand || "V")][0].toUpperCase(),
@@ -166,7 +188,7 @@ export const htmlExporter = {
         : "",
       statusNote:
         header.status && header.status !== "complete"
-          ? `<p class="status-note">Recording status: ${escapeHtml(header.status)}</p>`
+          ? `<p class="status-note">${escapeHtml(t("doc.status", { status: tOr(`doc.status.${header.status}`, header.status) }))}</p>`
           : "",
       actions: renderActions(model.docActions),
       facts: renderFacts(model),
@@ -174,6 +196,20 @@ export const htmlExporter = {
       sections: renderSections(model),
       body: renderBody(model),
       footer: model.footer,
+      lang: currentLanguage(),
+      dir: currentDir(),
+      lblActions: t("doc.actions"),
+      lblDetails: t("doc.details"),
+      lblTranscript: t("doc.transcript"),
+      lblTranscriptText: t("doc.transcriptText"),
+      lblSearch: t("doc.search"),
+      lblNoMatch: t("doc.noMatch"),
+      lblBackToTop: t("doc.backToTop"),
+      lblCredit: t("doc.credit"),
+      lblPromoTitle: t("doc.promo.title"),
+      lblPromoText: t("doc.promo.text"),
+      lblPromoButton: t("doc.promo.button"),
+      i18nJson: textsForScript(),
       script,
       fileBase,
     });

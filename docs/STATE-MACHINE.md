@@ -37,6 +37,8 @@ Capture is derived, never stored: `page === "in-call" && captions === "on" && re
 | 15 | save result | save health updates; context invalidated means stale (orphaned) | SHOW_HINT stale |
 | 16 | storage wiped from outside | new record, `wipedAt` set | RESET_STORE (old not kept) |
 
+## Notes
+
 Why a short blink of captions is not a gap: row 3 waits for the grace period, and only a loss that lasts is recorded.
 Why pause seals the merge strategy: without it a caption block that keeps growing while paused overwrote the entry
 written before the pause (a 0.2.0 bug; see `tests/merge-strategy.test.js`).

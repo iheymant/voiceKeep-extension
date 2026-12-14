@@ -62,7 +62,10 @@ test("html export escapes everything, is self-contained, and has the action bar"
   const html = await htmlOf();
   assert.ok(!html.includes("<img src=x") && !html.includes("<b>there</b>"));
   assert.ok(html.includes("&lt;b&gt;there&lt;/b&gt;"));
-  assert.ok(!/<link\b|<script[^>]+src=|https?:\/\//.test(html), "no external requests");
+  assert.ok(!/<link\b|<script[^>]+src=/.test(html), "no external requests");
+  // the only address allowed in the file is the VoiceKeep page behind the install button and credit
+  const urls = html.match(/https?:\/\/[^\s"'<>)]+/g) ?? [];
+  assert.ok(urls.every((u) => u.startsWith("https://0xhemant.com/builds/voicekeep")), `unexpected address in the document: ${urls}`);
   assert.ok(html.includes('data-action="print"') && html.includes('data-action="copy"'));
   assert.ok(html.includes("@media print"));
   assert.ok(html.includes('dir="auto"'));
@@ -132,7 +135,7 @@ test("transcript store: out-of-order append is sorted, unknown update ignored, s
   assert.equal(s.isDirty(), true);
 });
 
-// ---- 0.3.1: pictures, header settings, scrollable panel
+// 0.3.1: pictures, header settings, scrollable panel
 const PNG = "data:image/png;base64,iVBORw0KGgo=";
 const withAvatars = (avatars) => ({ ...sample(), meta: { ...sample().meta, avatars } });
 

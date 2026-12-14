@@ -1,11 +1,6 @@
-# Architecture (0.2.0)
+# Architecture
 
 VoiceKeep has no framework and no build step. What is in the folder is what Chrome runs.
-
-## Note
-
-- currently extra docs which are meant to be shown to public are temporarily hidden.
-- After 2026-10-12 docs and tests are publicly accessible.
 
 ## Layers
 
@@ -23,7 +18,7 @@ src/
 
 **Dependency rule.** `core/` imports nothing outside `core/` and uses no `chrome.*`, DOM, timers, clock or randomness. Time and ids arrive as event fields. `tests/core/purity.test.js` enforces this. Everything else may import from `core/`; `core/` never imports back.
 
-## Who owns what
+## Module ownership
 
 | Thing | Owner |
 |---|---|
@@ -89,6 +84,15 @@ Exporters take a model (`contract: 2`). The older transcript-based interface (`c
 ## Features
 
 Optional behavior lives in `features/`, each as a descriptor with its own hooks (for example `onExport`). A failure in one feature is isolated and does not stop capture or export. The Words row in the HTML export comes from `features/word-count/`.
+
+## Languages
+
+All user-visible text is in `src/locales/<code>.js` (one file per language, `en.js` is the master). Code asks for text
+with `t("key", { values })` from `src/shared/i18n.js`. The helper that does the work (placeholders, plurals,
+falling back to English, picking the language) is `src/core/i18n.js` and is pure. The language comes from the setting
+`appearance.language` ("auto" follows the browser). Every context calls `setLanguage()` once: popup, options, service
+worker (toolbar tooltip), content script (hints). The downloaded HTML document is rendered in the popup context, so the
+words it needs are written into the file at export time. See [ADDING-A-LANGUAGE.md](ADDING-A-LANGUAGE.md).
 
 ## Permissions
 
